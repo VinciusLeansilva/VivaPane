@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-coffee: #3E2723;
+    --color-wheat: #D4A359;
+    --color-cream: #FAF6F0;
+    --color-terracotta: #B85D3B;
+    --color-ink: #1F1A17;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF6F0;
+    color: #1F1A17;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Customização sutil do Swiper para combinar com a identidade Viva Pane */
+.swiper-pagination-bullet {
+  background: #3E2723 !important;
+  opacity: 0.25 !important;
+  transition: all 0.25s ease;
+}
+
+.swiper-pagination-bullet-active {
+  background: #B85D3B !important;
+  opacity: 1 !important;
+  width: 24px !important;
+  border-radius: 9999px !important;
+}
+
+/* Scrollbar elegante */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF6F0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4A359;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B85D3B;
+}

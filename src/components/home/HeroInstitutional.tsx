@@ -1,0 +1,126 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight, Clock, Flame, MapPin, Sparkles, Star } from 'lucide-react';
+import { BUSINESS_CONFIG } from '../../config/business';
+import { HERO_IMAGES } from '../../data/catalog';
+
+export const HeroInstitutional: React.FC = () => {
+  return (
+    <section
+      id="inicio"
+      className="relative overflow-hidden pt-8 pb-16 sm:pt-14 sm:pb-24 bg-gradient-to-b from-cream-warm/70 via-cream to-cream"
+    >
+      {/* Elementos decorativos suaves */}
+      <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-wheat/15 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-terracotta/10 blur-3xl" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        {/* Texto e CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="lg:col-span-7 space-y-6"
+        >
+          <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-wheat/40 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta">
+              <MapPin className="w-3.5 h-3.5" />
+              {BUSINESS_CONFIG.shortLocationBadge}
+            </span>
+            <span className="text-wheat">•</span>
+            <span className="text-xs font-medium text-ink-muted">Araquari - SC</span>
+          </div>
+
+          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[56px] text-coffee leading-[1.08] tracking-tight">
+            Pão quentinho toda hora e o sabor artesanal que abraça o{' '}
+            <span className="text-terracotta italic">Itinga</span>.
+          </h1>
+
+          <p className="text-base sm:text-lg text-ink-muted max-w-2xl leading-relaxed">
+            Da fornada crocante da manhã ao bolo confeitado que celebra sua família: na{' '}
+            <strong className="text-coffee font-semibold">Viva Pane Panificadora</strong> tudo é preparado com ingredientes selecionados, carinho de bairro e praticidade pelo WhatsApp.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+            <a
+              href="#cardapio"
+              className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-coffee hover:bg-coffee-light text-cream font-bold text-base shadow-warm transition-all hover:-translate-y-0.5"
+            >
+              Ver Cardápio do Dia
+              <ArrowRight className="w-4 h-4 text-wheat" />
+            </a>
+
+            <Link
+              to="/encomendas"
+              className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white font-bold text-base shadow-artisan transition-all hover:-translate-y-0.5"
+            >
+              <Sparkles className="w-4 h-4" />
+              Montar Encomenda / Kit
+            </Link>
+          </div>
+
+          {/* Destaques rápidos */}
+          <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
+            <div className="flex items-center gap-2.5 bg-white/80 px-3.5 py-2.5 rounded-2xl border border-wheat/25">
+              <Flame className="w-5 h-5 text-terracotta shrink-0" />
+              <div className="text-xs">
+                <strong className="block text-coffee">Fornadas Frescas</strong>
+                <span className="text-ink-muted">Manhã e tarde</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 bg-white/80 px-3.5 py-2.5 rounded-2xl border border-wheat/25">
+              <Star className="w-5 h-5 text-wheat-dark fill-wheat shrink-0" />
+              <div className="text-xs">
+                <strong className="block text-coffee">Queridinha do Bairro</strong>
+                <span className="text-ink-muted">Próx. ao Mercado Albino</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 bg-white/80 px-3.5 py-2.5 rounded-2xl border border-wheat/25">
+              <Clock className="w-5 h-5 text-terracotta shrink-0" />
+              <div className="text-xs">
+                <strong className="block text-coffee">Retirada Rápida</strong>
+                <span className="text-ink-muted">Peça antes no WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Composição Visual Artesanal */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="lg:col-span-5 relative"
+        >
+          <div className="relative rounded-[2rem] overflow-hidden shadow-warm border-4 border-white aspect-[4/4.4]">
+            <img
+              src={HERO_IMAGES.homeHeroMain}
+              alt="Fornada artesanal de pães fresquinhos na Viva Pane Panificadora em Araquari"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-coffee/65 via-transparent to-transparent" />
+
+            <div className="absolute bottom-5 left-5 right-5 bg-cream/95 backdrop-blur-md p-4 rounded-2xl border border-wheat/30 shadow-lg flex items-center gap-3.5">
+              <img
+                src={HERO_IMAGES.homeHeroFloating}
+                alt="Croissants e confeitaria fresca"
+                className="w-14 h-14 rounded-xl object-cover shrink-0 border border-wheat/40"
+              />
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-terracotta block">
+                  Encomendas Abertas
+                </span>
+                <p className="text-xs sm:text-sm font-bold text-coffee leading-snug">
+                  Bolos confeitados, centos de salgados e kits de café sob medida!
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
