@@ -5,7 +5,7 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
-import { HERO_IMAGES, TESTIMONIALS } from '../../data/catalog';
+import { useSiteStore } from '../../store/useSiteStore';
 
 const PILLARS = [
   {
@@ -35,6 +35,9 @@ const PILLARS = [
 ];
 
 export const AboutAndTestimonialsSection: React.FC = () => {
+  const heroImages = useSiteStore((s) => s.heroImages);
+  const testimonials = useSiteStore((s) => s.testimonials);
+
   return (
     <>
       {/* SEÇÃO 6: Sobre a Viva Pane & Diferenciais */}
@@ -43,7 +46,7 @@ export const AboutAndTestimonialsSection: React.FC = () => {
           <div className="lg:col-span-5">
             <div className="relative rounded-[2rem] overflow-hidden shadow-warm border-4 border-white">
               <img
-                src={HERO_IMAGES.aboutBakery}
+                src={heroImages.aboutBakery}
                 alt="Preparo artesanal na Viva Pane Panificadora no bairro Itinga"
                 loading="lazy"
                 className="w-full h-[400px] sm:h-[460px] object-cover"
@@ -122,7 +125,7 @@ export const AboutAndTestimonialsSection: React.FC = () => {
             }}
             className="pb-12"
           >
-            {TESTIMONIALS.map((dep) => (
+            {testimonials.map((dep) => (
               <SwiperSlide key={dep.id} className="h-auto">
                 <div className="h-full bg-white p-6 rounded-3xl border border-wheat/25 shadow-artisan flex flex-col justify-between">
                   <div>

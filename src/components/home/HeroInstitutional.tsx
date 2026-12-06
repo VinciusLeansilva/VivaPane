@@ -2,10 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Clock, Flame, MapPin, Sparkles, Star } from 'lucide-react';
-import { BUSINESS_CONFIG } from '../../config/business';
-import { HERO_IMAGES } from '../../data/catalog';
+import { useSiteStore } from '../../store/useSiteStore';
 
 export const HeroInstitutional: React.FC = () => {
+  const business = useSiteStore((s) => s.business);
+  const heroImages = useSiteStore((s) => s.heroImages);
   return (
     <section
       id="inicio"
@@ -26,10 +27,10 @@ export const HeroInstitutional: React.FC = () => {
           <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-wheat/40 shadow-xs">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta">
               <MapPin className="w-3.5 h-3.5" />
-              {BUSINESS_CONFIG.shortLocationBadge}
+              {business.shortLocationBadge}
             </span>
             <span className="text-wheat">•</span>
-            <span className="text-xs font-medium text-ink-muted">Araquari - SC</span>
+            <span className="text-xs font-medium text-ink-muted">{business.cityState}</span>
           </div>
 
           <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[56px] text-coffee leading-[1.08] tracking-tight">
@@ -97,7 +98,7 @@ export const HeroInstitutional: React.FC = () => {
         >
           <div className="relative rounded-[2rem] overflow-hidden shadow-warm border-4 border-white aspect-[4/4.4]">
             <img
-              src={HERO_IMAGES.homeHeroMain}
+              src={heroImages.homeHeroMain}
               alt="Fornada artesanal de pães fresquinhos na Viva Pane Panificadora em Araquari"
               className="w-full h-full object-cover"
             />
@@ -105,7 +106,7 @@ export const HeroInstitutional: React.FC = () => {
 
             <div className="absolute bottom-5 left-5 right-5 bg-cream/95 backdrop-blur-md p-4 rounded-2xl border border-wheat/30 shadow-lg flex items-center gap-3.5">
               <img
-                src={HERO_IMAGES.homeHeroFloating}
+                src={heroImages.homeHeroFloating}
                 alt="Croissants e confeitaria fresca"
                 className="w-14 h-14 rounded-xl object-cover shrink-0 border border-wheat/40"
               />

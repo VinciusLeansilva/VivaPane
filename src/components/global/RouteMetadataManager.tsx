@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { BUSINESS_CONFIG } from '../../config/business';
+import { useSiteStore } from '../../store/useSiteStore';
 
 export const RouteMetadataManager = () => {
   const { pathname, hash } = useLocation();
+  const businessName = useSiteStore((s) => s.business.name);
 
   useEffect(() => {
     if (hash) {
@@ -17,12 +18,14 @@ export const RouteMetadataManager = () => {
   }, [pathname, hash]);
 
   useEffect(() => {
-    if (pathname === '/encomendas') {
-      document.title = `Encomendas de Bolos, Kits Café e Salgados | ${BUSINESS_CONFIG.name} — Itinga, Araquari`;
+    if (pathname.startsWith('/admin')) {
+      document.title = `Painel Administrador | ${businessName}`;
+    } else if (pathname === '/encomendas') {
+      document.title = `Encomendas de Bolos, Kits Café e Salgados | ${businessName} — Itinga, Araquari`;
     } else {
-      document.title = `${BUSINESS_CONFIG.name} | Pães Quentinhos, Confeitaria e Encomendas no Itinga, Araquari - SC`;
+      document.title = `${businessName} | Pães Quentinhos, Confeitaria e Encomendas no Itinga, Araquari - SC`;
     }
-  }, [pathname]);
+  }, [pathname, businessName]);
 
   return null;
 };

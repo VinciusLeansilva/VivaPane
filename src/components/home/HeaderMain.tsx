@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Instagram, Menu, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { BrandLogo } from '../global/BrandLogo';
 import { useCartStore } from '../../store/useCartStore';
-import { BUSINESS_CONFIG } from '../../config/business';
+import { useSiteStore } from '../../store/useSiteStore';
 
 const NAV_LINKS = [
   { label: 'Início', href: '#inicio' },
@@ -18,6 +18,7 @@ export const HeaderMain: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const items = useCartStore((s) => s.items);
   const openDrawer = useCartStore((s) => s.openDrawer);
+  const business = useSiteStore((s) => s.business);
 
   const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -108,13 +109,13 @@ export const HeaderMain: React.FC = () => {
                 </Link>
 
                 <a
-                  href={BUSINESS_CONFIG.instagramUrl}
+                  href={business.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2.5 px-4 rounded-2xl bg-cream-warm text-coffee font-semibold text-center text-sm flex items-center justify-center gap-2"
                 >
                   <Instagram className="w-4 h-4 text-terracotta" />
-                  Siga {BUSINESS_CONFIG.instagramHandle}
+                  Siga {business.instagramHandle}
                 </a>
               </div>
             </div>

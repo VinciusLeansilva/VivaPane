@@ -1,6 +1,7 @@
 import {
   CategoryHighlight,
   FaqItem,
+  HeroImages,
   InstagramPost,
   ProductItem,
   SpecialKitItem,
@@ -9,10 +10,10 @@ import {
 
 /**
  * ARQUIVO DE CARDÁPIO, KITS DE ENCOMENDA, GALERIA E DEPOIMENTOS
- * Edite aqui preços, descrições e fotos dos produtos da Viva Pane Panificadora.
+ * Valores padrão iniciais (gerenciáveis pelo painel /admin).
  */
 
-export const HERO_IMAGES = {
+export const HERO_IMAGES: HeroImages = {
   // TROCAR FOTO: Imagem principal da Hero Section no Site Institucional (/)
   homeHeroMain:
     'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85',
@@ -358,7 +359,7 @@ export const SPECIAL_KITS: SpecialKitItem[] = [
     unitLabel: 'cento (100 un.)',
     badge: 'Ideal para Festas',
     badgeTone: 'terracotta',
-    advanceNotice: 'Garanta sua vaga de sexta a domingo com antecedência',
+    advanceNotice: 'Garanta sua vaga de sexta e sábado com antecedência',
     // TROCAR FOTO: Cento de Salgados Variados para Eventos
     image:
       'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85',
@@ -366,7 +367,7 @@ export const SPECIAL_KITS: SpecialKitItem[] = [
   {
     id: 'combo-cesta-paes-doces-casa',
     name: 'Combo Cesta de Pães Frescos e Doces da Casa',
-    tagline: 'O melhor da fornada para o café de domingo em família',
+    tagline: 'O melhor da fornada para o café de sábado e em família',
     description:
       'Seleção especial pensada para os moradores do Itinga reunirem a família ao redor da mesa com cheirinho de pão novo e confeitaria fresca.',
     includes: [
@@ -444,7 +445,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image:
       'https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=800&q=80',
     caption:
-      'Nossa cuca artesanal com farofa crocante já virou tradição nas mesas de domingo aqui no bairro Itinga!',
+      'Nossa cuca artesanal com farofa crocante já virou tradição nas mesas de fim de semana aqui no bairro Itinga!',
     likes: 219,
     tag: 'Cuca Catarinense',
   },
@@ -482,9 +483,9 @@ export const TESTIMONIALS: TestimonialItem[] = [
     id: 'dep-4',
     name: 'Patrícia & Rodrigo Alves',
     neighborhood: 'Bairro Itinga • Araquari',
-    text: 'No domingo de manhã já é sagrado garantir o combo de pães, pão de queijo e sonhos da Viva Pane. Qualidade artesanal de verdade aqui no nosso bairro.',
+    text: 'No sábado de manhã já é sagrado garantir o combo de pães, pão de queijo e sonhos da Viva Pane. Qualidade artesanal de verdade aqui no nosso bairro.',
     rating: 5,
-    orderHighlight: 'Combo Cesta de Domingo',
+    orderHighlight: 'Combo Cesta em Família',
     focus: 'encomendas',
   },
 ];
@@ -494,7 +495,7 @@ export const ENCOMENDAS_FAQS: FaqItem[] = [
     id: 'faq-antecedencia',
     question: 'Com quanta antecedência preciso fazer minha encomenda de bolos e salgados?',
     answer:
-      'Para Kits de Café e Cestas de Pães, recomendamos pelo menos 4 horas de antecedência (ou na noite anterior para retiradas bem cedo). Para Bolos Festivos Confeitados e grandes quantidades de salgados, o ideal é reservar com 24h a 48h de antecedência — especialmente para sexta, sábado e domingo, quando nossa agenda costuma lotar.',
+      'Para Kits de Café e Cestas de Pães, recomendamos pelo menos 4 horas de antecedência (ou no dia anterior para retiradas bem cedo). Para Bolos Festivos Confeitados e grandes quantidades de salgados, o ideal é reservar com 24h a 48h de antecedência — especialmente para sexta e sábado, quando nossa agenda costuma lotar (lembrando que aos domingos estamos fechados).',
   },
   {
     id: 'faq-pagamento',
@@ -506,7 +507,7 @@ export const ENCOMENDAS_FAQS: FaqItem[] = [
     id: 'faq-localizacao',
     question: 'Onde fica exatamente a Viva Pane para retirada do pedido?',
     answer:
-      'Estamos localizados no coração do Bairro Itinga, em Araquari - SC, bem próximo ao Mercado Delcídio Albino (região da Av. Pref. Alberto Natalino Miquelute). Ao confirmar no WhatsApp, enviamos nossa localização exata em um clique e seu pedido já fica separado sem fila!',
+      'Estamos localizados na Av. Pref. Alberto Natalino Miquelute, 7285 - Bairro Itinga, Araquari - SC (CEP 89245-000), próximo ao Mercado Delcídio Albino. Atendemos de segunda a sexta das 06h às 20h e aos sábados das 06h às 19h (domingo fechado). Seu pedido já fica separado sem fila!',
   },
   {
     id: 'faq-entrega',

@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCartStore } from '../../store/useCartStore';
-import { buildWhatsAppOrderUrl, formatCurrencyBRL } from '../../utils/whatsapp';
-import { BUSINESS_CONFIG } from '../../config/business';
+import { useSiteStore } from '../../store/useSiteStore';
+import { buildWhatsAppOrderUrl, formatCurrencyBRL, isSundayDate } from '../../utils/whatsapp';
 
 export const OrderDrawer: React.FC = () => {
   const { pathname } = useLocation();
@@ -32,6 +32,14 @@ export const OrderDrawer: React.FC = () => {
   const clearCart = useCartStore((s) => s.clearCart);
   const customer = useCartStore((s) => s.customer);
   const updateCustomer = useCartStore((s) => s.updateCustomer);
+  const business = useSiteStore((s) => s.business);
+
+  const sundayHours = business.hoursList.find((h) =>
+    h.days.toLowerCase().includes('domingo')
+  );
+  const isClosedOnSunday = sundayHours
+    ? sundayHours.hours.toLowerCase().includes('fechado')
+    : true;
 
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -54,6 +62,13 @@ export const OrderDrawer: React.FC = () => {
 
     if (!customer.desiredDate) {
       setValidationError('Escolha a data desejada para retirada ou entrega.');
+      return;
+    }
+
+    if (isClosedOnSunday && isSundayDate(customer.desiredDate)) {
+      setValidationError(
+        'Aos domingos estamos fechados. Escolha uma data de segunda a sábado para sua retirada ou entrega.'
+      );
       return;
     }
 
@@ -110,7 +125,7 @@ export const OrderDrawer: React.FC = () => {
                   <p className="text-xs text-wheat-light">
                     {totalCount === 0
                       ? 'Monte seu pedido e envie pronto no WhatsApp'
-                      : `${totalCount} ${totalCount === 1 ? 'item selecionado' : 'itens selecionados'} • ${BUSINESS_CONFIG.shortLocationBadge}`}
+                      : `${totalCount} ${totalCount === 1 ? 'item selecionado' : 'itens selecionados'} • ${business.shortLocationBadge}`}
                   </p>
                 </div>
               </div>
@@ -268,10 +283,10 @@ export const OrderDrawer: React.FC = () => {
                           <div className="flex-1">
                             <span className="font-bold text-sm text-coffee flex items-center gap-1.5">
                               <Store className="w-4 h-4 text-terracotta" />
-                              Retirada no Balcão (Itinga - Próx. ao Albino)
+                              Retirada no Balcão ({business.neighborhood})
                             </span>
                             <span className="block text-xs text-ink-muted mt-0.5">
-                              Sem taxa • Pedido separado sem fila no horário combinado.
+                              {business.streetAddress} • Sem taxa e sem fila.
                             </span>
                           </div>
                         </label>
@@ -367,7 +382,11 @@ export const OrderDrawer: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Observações */}
+                      {isClosedOnSunday && isSundayDate(customer.desiredDate) && (
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                          Atenção: aos domingos estamos fechados. Atendemos de segunda a sexta (06h–20h) e sábado (06h–19h).
+                        </div>
+                      )}
                       <div>
                         <label className="block text-xs font-bold text-coffee mb-1">
                           Observações (Sabores de bolo, escrita, preferências)

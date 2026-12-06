@@ -1,5 +1,6 @@
 import React from 'react';
 import { Wheat } from 'lucide-react';
+import { useSiteStore } from '../../store/useSiteStore';
 
 interface BrandLogoProps {
   variant?: 'dark' | 'light';
@@ -11,6 +12,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   subtitle = 'Panificadora & Confeitaria',
 }) => {
   const isLight = variant === 'light';
+  const shortName = useSiteStore((s) => s.business.shortName);
 
   return (
     <div className="flex items-center gap-2.5 select-none group">
@@ -23,7 +25,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             isLight ? 'text-cream' : 'text-coffee'
           }`}
         >
-          Viva Pane
+          {shortName}
         </span>
         <span
           className={`block text-[11px] font-medium tracking-wide uppercase ${

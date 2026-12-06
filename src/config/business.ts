@@ -1,18 +1,19 @@
+import { BusinessConfig } from '../types';
+
 /**
  * ARQUIVO CENTRAL DE CONFIGURAÇÃO DA VIVA PANE PANIFICADORA
- * Edite aqui telefone/WhatsApp, endereço exato e horários de atendimento.
+ * Valores padrão oficiais (editáveis também pelo painel /admin).
  */
-export const BUSINESS_CONFIG = {
+export const BUSINESS_CONFIG: BusinessConfig = {
   name: 'Viva Pane Panificadora',
   shortName: 'Viva Pane',
   tagline: 'Panificadora & Confeitaria Artesanal no Itinga',
 
   // =========================================================================
-  // WHATSAPP OFICIAL
-  // Apenas números com DDI 55 + DDD 47 no campo whatsappNumber para gerar o link wa.me
+  // WHATSAPP E TELEFONE OFICIAL
   // =========================================================================
-  whatsappNumber: '5547999999999', // <-- SUBSTITUIR PELO NÚMERO REAL (Ex.: '5547991234567')
-  whatsappDisplay: '[PREENCHER: (47) 9XXXX-XXXX]', // <-- SUBSTITUIR PARA EXIBIÇÃO NA TELA
+  whatsappNumber: '5547992242606',
+  whatsappDisplay: '(47) 99224-2606',
 
   // =========================================================================
   // INSTAGRAM OFICIAL
@@ -25,31 +26,29 @@ export const BUSINESS_CONFIG = {
   // =========================================================================
   neighborhood: 'Bairro Itinga',
   cityState: 'Araquari - SC',
-  referencePoint: 'Próximo ao Mercado Delcídio Albino (região da Av. Pref. Alberto Natalino Miquelute)',
-  shortLocationBadge: 'Itinga • Próximo ao Albino',
-  streetAddress: '[PREENCHER: Rua e número exato] - Itinga, Araquari - SC',
+  referencePoint: 'Próximo ao Mercado Delcídio Albino',
+  shortLocationBadge: 'Itinga • Av. Alberto Natalino Miquelute, 7285',
+  streetAddress: 'Av. Pref. Alberto Natalino Miquelute, 7285 - Itinga, Araquari - SC, 89245-000',
 
-  // Links de navegação GPS centrados na região do Mercado Delcídio Albino / Av. Pref. Alberto Natalino Miquelute (Itinga, Araquari - SC)
+  // Links de navegação GPS exatos para Av. Pref. Alberto Natalino Miquelute, 7285 - Itinga, Araquari - SC
   googleMapsEmbedUrl:
-    'https://maps.google.com/maps?q=Mercado%20Delc%C3%ADdio%20Albino%20Itinga%20Araquari%20SC&t=&z=16&ie=UTF8&iwloc=&output=embed',
+    'https://maps.google.com/maps?q=Av.%20Pref.%20Alberto%20Natalino%20Miquelute%2C%207285%20-%20Itinga%2C%20Araquari%20-%20SC%2C%2089245-000&t=&z=16&ie=UTF8&iwloc=&output=embed',
   googleMapsDirectUrl:
-    'https://www.google.com/maps/search/?api=1&query=Viva+Pane+Panificadora+Pr%C3%B3ximo+Mercado+Delc%C3%ADdio+Albino+Itinga+Araquari+SC',
+    'https://www.google.com/maps/search/?api=1&query=Av.+Pref.+Alberto+Natalino+Miquelute,+7285+-+Itinga,+Araquari+-+SC,+89245-000',
   wazeDirectUrl:
-    'https://waze.com/ul?q=Av.%20Pref.%20Alberto%20Natalino%20Miquelute%20Itinga%20Araquari%20SC&navigate=yes',
+    'https://waze.com/ul?q=Av.%20Pref.%20Alberto%20Natalino%20Miquelute%2C%207285%20Itinga%20Araquari%20SC&navigate=yes',
 
   // =========================================================================
-  // HORÁRIO DE FUNCIONAMENTO
+  // HORÁRIO DE FUNCIONAMENTO OFICIAL
   // =========================================================================
-  hoursSummary:
-    '[PREENCHER: Ex.: Segunda a Sábado das 06h às 20h | Domingo das 06h30 às 13h]',
+  hoursSummary: 'Seg a Sex: 06:00–20:00 • Sábado: 06:00–19:00 • Domingo: Fechado',
   hoursList: [
-    {
-      days: 'Segunda a Sábado',
-      hours: '06h00 às 20h00 (Ajustar conforme horário oficial)',
-    },
-    {
-      days: 'Domingos e Feriados',
-      hours: '06h30 às 13h00 (Ajustar conforme horário oficial)',
-    },
+    { days: 'Segunda-feira', hours: '06:00–20:00' },
+    { days: 'Terça-feira', hours: '06:00–20:00' },
+    { days: 'Quarta-feira', hours: '06:00–20:00' },
+    { days: 'Quinta-feira', hours: '06:00–20:00' },
+    { days: 'Sexta-feira', hours: '06:00–20:00' },
+    { days: 'Sábado', hours: '06:00–19:00' },
+    { days: 'Domingo', hours: 'Fechado' },
   ],
-} as const;
+};

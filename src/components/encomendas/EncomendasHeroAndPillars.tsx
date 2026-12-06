@@ -10,8 +10,8 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { HERO_IMAGES } from '../../data/catalog';
-import { buildDirectWhatsAppUrl } from '../../utils/whatsapp';
+import { useSiteStore } from '../../store/useSiteStore';
+import { buildDirectWhatsAppUrl, formatCurrencyBRL } from '../../utils/whatsapp';
 
 const TRUST_PILLARS = [
   {
@@ -37,6 +37,14 @@ const TRUST_PILLARS = [
 ];
 
 export const EncomendasHeroAndPillars: React.FC = () => {
+  const heroImages = useSiteStore((s) => s.heroImages);
+  const specialKits = useSiteStore((s) => s.specialKits);
+  const business = useSiteStore((s) => s.business);
+
+  const activeKits = specialKits.filter((k) => k.active !== false);
+  const minKitPrice =
+    activeKits.length > 0 ? Math.min(...activeKits.map((k) => k.price)) : 84.9;
+
   return (
     <>
       {/* HERO DE CONVERSÃO (ATENÇÃO) */}
@@ -85,7 +93,8 @@ export const EncomendasHeroAndPillars: React.FC = () => {
 
               <a
                 href={buildDirectWhatsAppUrl(
-                  'Olá, equipe Viva Pane! Quero fazer um orçamento personalizado de encomenda para festa/evento.'
+                  'Olá, equipe Viva Pane! Quero fazer um orçamento personalizado de encomenda para festa/evento.',
+                  business.whatsappNumber
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -120,7 +129,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
           >
             <div className="relative rounded-[2rem] overflow-hidden border-4 border-wheat/40 shadow-2xl aspect-[4/4.2]">
               <img
-                src={HERO_IMAGES.encomendasHero}
+                src={heroImages.encomendasHero}
                 alt="Bolos confeitados e kits de festa sob encomenda na Viva Pane Panificadora"
                 className="w-full h-full object-cover"
               />
@@ -135,7 +144,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
                   </strong>
                 </div>
                 <span className="px-3 py-1.5 rounded-xl bg-coffee text-wheat text-xs font-extrabold shrink-0">
-                  A partir de R$ 84,90
+                  A partir de {formatCurrencyBRL(minKitPrice)}
                 </span>
               </div>
             </div>

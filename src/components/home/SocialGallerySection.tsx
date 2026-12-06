@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Heart, Instagram, X, ZoomIn } from 'lucide-react';
-import { INSTAGRAM_POSTS } from '../../data/catalog';
-import { BUSINESS_CONFIG } from '../../config/business';
+import { useSiteStore } from '../../store/useSiteStore';
 import { InstagramPost } from '../../types';
 
 export const SocialGallerySection: React.FC = () => {
   const [activePost, setActivePost] = useState<InstagramPost | null>(null);
+  const instagramPosts = useSiteStore((s) => s.instagramPosts);
+  const business = useSiteStore((s) => s.business);
 
   return (
     <section id="galeria" className="py-16 sm:py-20 bg-cream">
@@ -18,7 +19,7 @@ export const SocialGallerySection: React.FC = () => {
               Direto da Nossa Vitrine
             </span>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-coffee mt-1.5">
-              Acompanhe {BUSINESS_CONFIG.instagramHandle}
+              Acompanhe {business.instagramHandle}
             </h2>
             <p className="text-sm sm:text-base text-ink-muted mt-2 max-w-xl">
               Fornadas saindo ao vivo, bolos personalizados dos nossos clientes e novidades todos os dias nos Stories.
@@ -26,7 +27,7 @@ export const SocialGallerySection: React.FC = () => {
           </div>
 
           <a
-            href={BUSINESS_CONFIG.instagramUrl}
+            href={business.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity shrink-0"
@@ -39,7 +40,7 @@ export const SocialGallerySection: React.FC = () => {
 
         {/* Grade estilo Instagram */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
-          {INSTAGRAM_POSTS.map((post) => (
+          {instagramPosts.map((post) => (
             <button
               key={post.id}
               type="button"
@@ -104,10 +105,10 @@ export const SocialGallerySection: React.FC = () => {
                   <div className="flex items-center justify-between pb-4 border-b border-wheat/20">
                     <div>
                       <span className="font-display font-bold text-coffee block">
-                        {BUSINESS_CONFIG.instagramHandle}
+                        {business.instagramHandle}
                       </span>
                       <span className="text-xs text-ink-muted">
-                        {BUSINESS_CONFIG.shortLocationBadge}
+                        {business.shortLocationBadge}
                       </span>
                     </div>
                     <button
@@ -136,7 +137,7 @@ export const SocialGallerySection: React.FC = () => {
                   </div>
 
                   <a
-                    href={BUSINESS_CONFIG.instagramUrl}
+                    href={business.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-3 px-4 rounded-xl bg-coffee hover:bg-coffee-light text-cream font-bold text-sm flex items-center justify-center gap-2 transition-colors"

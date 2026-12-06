@@ -1,13 +1,19 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 export const FloatingCartButton: React.FC = () => {
+  const { pathname } = useLocation();
   const items = useCartStore((s) => s.items);
   const isDrawerOpen = useCartStore((s) => s.isDrawerOpen);
   const openDrawer = useCartStore((s) => s.openDrawer);
+
+  if (pathname.startsWith('/admin')) {
+    return null;
+  }
 
   const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);

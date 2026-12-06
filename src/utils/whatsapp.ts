@@ -1,4 +1,4 @@
-import { BUSINESS_CONFIG } from '../config/business';
+import { useSiteStore } from '../store/useSiteStore';
 import { CartItem, CustomerOrderForm } from '../types';
 
 export function formatCurrencyBRL(value: number): string {
@@ -15,20 +15,29 @@ export function formatDateBR(isoDate: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+export function isSundayDate(isoDate: string): boolean {
+  if (!isoDate) return false;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+  const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  return localDate.getDay() === 0;
+}
+
 export function buildWhatsAppOrderUrl(
   items: CartItem[],
   customer: CustomerOrderForm,
   subtotal: number
 ): string {
-  const cleanPhone = BUSINESS_CONFIG.whatsappNumber.replace(/\D/g, '');
+  const business = useSiteStore.getState().business;
+  const cleanPhone = business.whatsappNumber.replace(/\D/g, '');
 
   const lines: string[] = [
-    `🥖 *NOVO PEDIDO — ${BUSINESS_CONFIG.name.toUpperCase()}*`,
+    `🥖 *NOVO PEDIDO — ${business.name.toUpperCase()}*`,
     `━━━━━━━━━━━━━━━━━━━━`,
     `👤 *Cliente:* ${customer.customerName.trim()}`,
     `📍 *Modalidade:* ${
       customer.fulfillment === 'retirada'
-        ? 'Retirada no Balcão (Itinga - Próx. ao Albino)'
+        ? `Retirada no Balcão (${business.streetAddress})`
         : 'Consultar Entrega em Araquari / Itinga'
     }`,
   ];
@@ -67,17 +76,18 @@ export function buildWhatsAppOrderUrl(
 
   lines.push(
     `━━━━━━━━━━━━━━━━━━━━`,
-    `Olá, equipe Viva Pane! Gostaria de confirmar a disponibilidade deste pedido.`
+    `Olá, equipe ${business.shortName}! Gostaria de confirmar a disponibilidade deste pedido.`
   );
 
   const encodedText = encodeURIComponent(lines.join('\n'));
   return `https://wa.me/${cleanPhone}?text=${encodedText}`;
 }
 
-export function buildDirectWhatsAppUrl(customMessage?: string): string {
-  const cleanPhone = BUSINESS_CONFIG.whatsappNumber.replace(/\D/g, '');
+export function buildDirectWhatsAppUrl(customMessage?: string, overridePhone?: string): string {
+  const business = useSiteStore.getState().business;
+  const cleanPhone = (overridePhone || business.whatsappNumber).replace(/\D/g, '');
   const message =
     customMessage ||
-    'Olá, equipe Viva Pane Panificadora! Gostaria de tirar uma dúvida sobre cardápio e encomendas no Itinga.';
+    `Olá, equipe ${business.name}! Gostaria de tirar uma dúvida sobre cardápio e encomendas no Itinga.`;
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

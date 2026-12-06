@@ -4,17 +4,20 @@ import {
   Clock,
   ExternalLink,
   Instagram,
+  Lock,
   MapPin,
   MessageCircle,
   Navigation,
   Phone,
   Sparkles,
 } from 'lucide-react';
-import { BUSINESS_CONFIG } from '../../config/business';
+import { useSiteStore } from '../../store/useSiteStore';
 import { BrandLogo } from '../global/BrandLogo';
 import { buildDirectWhatsAppUrl } from '../../utils/whatsapp';
 
 export const LocationAndFooterSection: React.FC = () => {
+  const business = useSiteStore((s) => s.business);
+  const directWhatsappHref = buildDirectWhatsAppUrl(undefined, business.whatsappNumber);
   return (
     <>
       {/* SEÇÃO 8: Localização & Horários */}
@@ -43,10 +46,10 @@ export const LocationAndFooterSection: React.FC = () => {
                   <div>
                     <h3 className="font-display font-bold text-lg text-coffee">Endereço</h3>
                     <p className="text-sm font-semibold text-ink mt-0.5">
-                      {BUSINESS_CONFIG.streetAddress}
+                      {business.streetAddress}
                     </p>
                     <p className="text-xs text-ink-muted mt-1">
-                      Referência: {BUSINESS_CONFIG.referencePoint}
+                      Referência: {business.referencePoint}
                     </p>
                   </div>
                 </div>
@@ -60,15 +63,29 @@ export const LocationAndFooterSection: React.FC = () => {
                       Horário de Funcionamento
                     </h3>
                     <p className="text-xs text-terracotta font-semibold mt-0.5 mb-2">
-                      {BUSINESS_CONFIG.hoursSummary}
+                      {business.hoursSummary}
                     </p>
                     <ul className="space-y-1.5 text-xs text-ink-muted">
-                      {BUSINESS_CONFIG.hoursList.map((item) => (
-                        <li key={item.days} className="flex justify-between gap-2 border-b border-wheat/15 pb-1">
-                          <span className="font-semibold text-coffee">{item.days}</span>
-                          <span>{item.hours}</span>
-                        </li>
-                      ))}
+                      {business.hoursList.map((item) => {
+                        const isClosed = item.hours.toLowerCase().includes('fechado');
+                        return (
+                          <li
+                            key={item.days}
+                            className="flex justify-between gap-2 border-b border-wheat/15 pb-1"
+                          >
+                            <span className="font-semibold text-coffee">{item.days}</span>
+                            <span
+                              className={
+                                isClosed
+                                  ? 'font-bold text-terracotta'
+                                  : 'font-medium text-ink'
+                              }
+                            >
+                              {item.hours}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </div>
@@ -82,10 +99,10 @@ export const LocationAndFooterSection: React.FC = () => {
                       WhatsApp & Atendimento
                     </h3>
                     <p className="text-sm font-semibold text-ink mt-0.5">
-                      {BUSINESS_CONFIG.whatsappDisplay}
+                      {business.whatsappDisplay}
                     </p>
                     <a
-                      href={buildDirectWhatsAppUrl()}
+                      href={directWhatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1EBE5B] hover:underline mt-1"
@@ -100,7 +117,7 @@ export const LocationAndFooterSection: React.FC = () => {
               {/* Botões de rota GPS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <a
-                  href={BUSINESS_CONFIG.googleMapsDirectUrl}
+                  href={business.googleMapsDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-3 px-4 rounded-xl bg-coffee hover:bg-coffee-light text-cream font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
@@ -110,7 +127,7 @@ export const LocationAndFooterSection: React.FC = () => {
                 </a>
 
                 <a
-                  href={BUSINESS_CONFIG.wazeDirectUrl}
+                  href={business.wazeDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-3 px-4 rounded-xl bg-cream hover:bg-wheat/30 text-coffee border border-wheat/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors"
@@ -125,7 +142,7 @@ export const LocationAndFooterSection: React.FC = () => {
             <div className="lg:col-span-7 rounded-3xl overflow-hidden border-4 border-white shadow-warm min-h-[360px] bg-cream">
               <iframe
                 title="Localização Viva Pane Panificadora - Bairro Itinga, Araquari - SC"
-                src={BUSINESS_CONFIG.googleMapsEmbedUrl}
+                src={business.googleMapsEmbedUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0, minHeight: '380px' }}
@@ -149,18 +166,18 @@ export const LocationAndFooterSection: React.FC = () => {
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <a
-                  href={BUSINESS_CONFIG.instagramUrl}
+                  href={business.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-wheat-light transition-colors"
                 >
                   <Instagram className="w-4 h-4" />
-                  {BUSINESS_CONFIG.instagramHandle}
+                  {business.instagramHandle}
                   <ExternalLink className="w-3 h-3" />
                 </a>
 
                 <a
-                  href={buildDirectWhatsAppUrl()}
+                  href={directWhatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 text-xs font-bold text-[#72F39E] transition-colors"
@@ -221,9 +238,18 @@ export const LocationAndFooterSection: React.FC = () => {
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/60">
             <p>
-              © {new Date().getFullYear()} {BUSINESS_CONFIG.name} • Bairro Itinga, Araquari - SC. Todos os direitos reservados.
+              © {new Date().getFullYear()} {business.name} • {business.neighborhood}, {business.cityState}. Todos os direitos reservados.
             </p>
-            <p>Feito com carinho artesanal para a comunidade do Itinga.</p>
+            <div className="flex items-center gap-4">
+              <span>Feito com carinho artesanal para a comunidade do Itinga.</span>
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1 text-cream/50 hover:text-wheat transition-colors"
+              >
+                <Lock className="w-3 h-3" />
+                Painel Admin
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

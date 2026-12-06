@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ChevronDown,
   Instagram,
+  Lock,
   MessageCircle,
   ShoppingBag,
   Sparkles,
@@ -14,18 +15,22 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
-import { ENCOMENDAS_FAQS, TESTIMONIALS } from '../../data/catalog';
-import { BUSINESS_CONFIG } from '../../config/business';
 import { useCartStore } from '../../store/useCartStore';
+import { useSiteStore } from '../../store/useSiteStore';
 import { buildDirectWhatsAppUrl } from '../../utils/whatsapp';
 import { BrandLogo } from '../global/BrandLogo';
 
 export const SocialProofFaqAndFooter: React.FC = () => {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(ENCOMENDAS_FAQS[0].id);
+  const faqs = useSiteStore((s) => s.faqs);
+  const testimonials = useSiteStore((s) => s.testimonials);
+  const business = useSiteStore((s) => s.business);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(faqs[0]?.id ?? null);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const items = useCartStore((s) => s.items);
 
-  const encomendaTestimonials = TESTIMONIALS.filter((t) => t.focus === 'encomendas');
+  const encomendaTestimonials = testimonials.filter((t) => t.focus === 'encomendas');
+  const displayTestimonials =
+    encomendaTestimonials.length > 0 ? encomendaTestimonials : testimonials;
   const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
@@ -41,13 +46,13 @@ export const SocialProofFaqAndFooter: React.FC = () => {
               </div>
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-wheat-light">
-                  Aviso Importante • Agenda de Sexta a Domingo
+                  Aviso Importante • Agenda de Sexta e Sábado
                 </span>
                 <h3 className="font-display font-bold text-2xl sm:text-3xl mt-1">
                   Vai comemorar neste fim de semana? Garanta seu horário com antecedência!
                 </h3>
                 <p className="text-sm text-white/90 mt-1.5 max-w-2xl">
-                  Como produzimos cada bolo e cento de salgados de forma artesanal e fresquinha, nossas vagas de sexta, sábado e domingo costumam esgotar rápido no Itinga.
+                  Como produzimos cada bolo e cento de salgados de forma artesanal e fresquinha, nossas vagas de sexta e sábado costumam esgotar rápido no Itinga (domingo fechado).
                 </p>
               </div>
             </div>
@@ -82,7 +87,7 @@ export const SocialProofFaqAndFooter: React.FC = () => {
               }}
               className="pb-12"
             >
-              {encomendaTestimonials.map((dep) => (
+              {displayTestimonials.map((dep) => (
                 <SwiperSlide key={dep.id} className="h-auto">
                   <div className="h-full bg-white p-6 rounded-3xl border border-wheat/30 shadow-artisan flex flex-col justify-between">
                     <div>
@@ -128,7 +133,7 @@ export const SocialProofFaqAndFooter: React.FC = () => {
           </div>
 
           <div className="space-y-3.5">
-            {ENCOMENDAS_FAQS.map((faq) => {
+            {faqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div
@@ -207,7 +212,8 @@ export const SocialProofFaqAndFooter: React.FC = () => {
 
             <a
               href={buildDirectWhatsAppUrl(
-                'Olá, Viva Pane! Gostaria de fazer uma encomenda pelo WhatsApp.'
+                'Olá, Viva Pane! Gostaria de fazer uma encomenda pelo WhatsApp.',
+                business.whatsappNumber
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -226,21 +232,28 @@ export const SocialProofFaqAndFooter: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
             <a
-              href={BUSINESS_CONFIG.instagramUrl}
+              href={business.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-wheat-light hover:underline"
             >
               <Instagram className="w-4 h-4" />
-              {BUSINESS_CONFIG.instagramHandle}
+              {business.instagramHandle}
             </a>
             <Link to="/" className="hover:text-cream transition-colors">
               Voltar ao Site Principal & Cardápio
             </Link>
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-1 text-cream/55 hover:text-wheat transition-colors"
+            >
+              <Lock className="w-3 h-3" />
+              Admin
+            </Link>
           </div>
 
           <p className="text-xs text-cream/55">
-            © {new Date().getFullYear()} {BUSINESS_CONFIG.name}
+            © {new Date().getFullYear()} {business.name}
           </p>
         </div>
       </footer>

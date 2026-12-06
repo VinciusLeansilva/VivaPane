@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Plus, Search, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CATEGORY_HIGHLIGHTS, MENU_PRODUCTS } from '../../data/catalog';
 import { MenuCategorySlug } from '../../types';
 import { useCartStore } from '../../store/useCartStore';
+import { useSiteStore } from '../../store/useSiteStore';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 const FILTER_TABS: { id: MenuCategorySlug; label: string }[] = [
@@ -21,6 +21,8 @@ export const CategoriesAndMenuSection: React.FC = () => {
 
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
+  const categories = useSiteStore((s) => s.categories);
+  const products = useSiteStore((s) => s.products);
 
   const handleCategoryCardClick = (catId: Exclude<MenuCategorySlug, 'todos'>) => {
     setSelectedCategory(catId);
@@ -31,7 +33,8 @@ export const CategoriesAndMenuSection: React.FC = () => {
   };
 
   const filteredProducts = useMemo(() => {
-    return MENU_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
+      if (product.active === false) return false;
       const matchesCategory =
         selectedCategory === 'todos' || product.category === selectedCategory;
       const q = searchQuery.trim().toLowerCase();
@@ -41,7 +44,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
         product.description.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [products, selectedCategory, searchQuery]);
 
   const getQuantityInCart = (id: string) => {
     return items.find((i) => i.id === id)?.quantity ?? 0;
@@ -65,7 +68,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CATEGORY_HIGHLIGHTS.map((cat, idx) => {
+            {categories.map((cat, idx) => {
               const isSelected = selectedCategory === cat.id;
               return (
                 <motion.button

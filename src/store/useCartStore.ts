@@ -28,10 +28,14 @@ interface CartStoreState {
   clearToast: () => void;
 }
 
-const getDefaultTomorrowDate = (): string => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return tomorrow.toISOString().split('T')[0];
+const getDefaultNextOpenDate = (): string => {
+  const next = new Date();
+  next.setDate(next.getDate() + 1);
+  // Se amanhã cair num domingo (fechado), sugere segunda-feira por padrão
+  if (next.getDay() === 0) {
+    next.setDate(next.getDate() + 1);
+  }
+  return next.toISOString().split('T')[0];
 };
 
 export const useCartStore = create<CartStoreState>()(
@@ -44,7 +48,7 @@ export const useCartStore = create<CartStoreState>()(
         customerName: '',
         fulfillment: 'retirada',
         addressNote: '',
-        desiredDate: getDefaultTomorrowDate(),
+        desiredDate: getDefaultNextOpenDate(),
         desiredTime: '09:00',
         notes: '',
       },

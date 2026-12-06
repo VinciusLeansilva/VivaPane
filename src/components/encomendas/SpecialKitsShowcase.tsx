@@ -1,13 +1,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Check, Clock, Plus, ShoppingBag, Users } from 'lucide-react';
-import { SPECIAL_KITS } from '../../data/catalog';
 import { useCartStore } from '../../store/useCartStore';
+import { useSiteStore } from '../../store/useSiteStore';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 export const SpecialKitsShowcase: React.FC = () => {
   const items = useCartStore((s) => s.items);
   const addItem = useCartStore((s) => s.addItem);
+  const specialKits = useSiteStore((s) => s.specialKits);
+  const visibleKits = specialKits.filter((k) => k.active !== false);
 
   const getBadgeClasses = (tone: 'terracotta' | 'wheat' | 'coffee') => {
     if (tone === 'terracotta') return 'bg-terracotta text-white';
@@ -54,7 +56,7 @@ export const SpecialKitsShowcase: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {SPECIAL_KITS.map((kit, idx) => {
+            {visibleKits.map((kit, idx) => {
               const qtyInCart = items.find((i) => i.id === kit.id)?.quantity ?? 0;
 
               return (

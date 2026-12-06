@@ -5,6 +5,38 @@ export type MenuCategorySlug =
   | 'salgados'
   | 'cafeteria-lanches';
 
+export interface BusinessHoursItem {
+  days: string;
+  hours: string;
+}
+
+export interface BusinessConfig {
+  name: string;
+  shortName: string;
+  tagline: string;
+  whatsappNumber: string;
+  whatsappDisplay: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  neighborhood: string;
+  cityState: string;
+  referencePoint: string;
+  shortLocationBadge: string;
+  streetAddress: string;
+  googleMapsEmbedUrl: string;
+  googleMapsDirectUrl: string;
+  wazeDirectUrl: string;
+  hoursSummary: string;
+  hoursList: BusinessHoursItem[];
+}
+
+export interface HeroImages {
+  homeHeroMain: string;
+  homeHeroFloating: string;
+  aboutBakery: string;
+  encomendasHero: string;
+}
+
 export interface CategoryHighlight {
   id: Exclude<MenuCategorySlug, 'todos'>;
   title: string;
@@ -24,6 +56,7 @@ export interface ProductItem {
   image: string;
   badge?: string;
   popular?: boolean;
+  active?: boolean;
 }
 
 export interface SpecialKitItem {
@@ -39,6 +72,7 @@ export interface SpecialKitItem {
   badgeTone: 'terracotta' | 'wheat' | 'coffee';
   image: string;
   advanceNotice: string;
+  active?: boolean;
 }
 
 export interface CartItem {
