@@ -1,12 +1,9 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Award, Flame, HeartHandshake, Wheat } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { A11y, Autoplay, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/pagination';
-
-import { CAROUSEL_A11Y, prefersReducedMotion } from '../../utils/carousel';
 import { useSiteStore } from '../../store/useSiteStore';
+
+// Carregado só quando há depoimentos: a biblioteca do carrossel é pesada
+const TestimonialsCarousel = lazy(() => import('../global/TestimonialsCarousel'));
 
 const PILLARS = [
   {
@@ -103,65 +100,24 @@ export const AboutAndTestimonialsSection: React.FC = () => {
       </section>
 
       {/* SEÇÃO 7: Depoimentos de Clientes (Swiper.js) */}
-      <section className="py-16 sm:py-20 bg-cream">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-terracotta">
-              Quem Prova, Recomenda
-            </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-coffee mt-2">
-              O carinho dos nossos vizinhos de Araquari
-            </h2>
+      {testimonials.length > 0 && (
+        <section className="py-16 sm:py-20 bg-cream">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-terracotta">
+                Quem Prova, Recomenda
+              </span>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-coffee mt-2">
+                O carinho dos nossos vizinhos de Araquari
+              </h2>
+            </div>
+
+            <Suspense fallback={null}>
+              <TestimonialsCarousel testimonials={testimonials} />
+            </Suspense>
           </div>
-
-          <Swiper
-            modules={[A11y, Pagination, Autoplay]}
-            spaceBetween={24}
-            slidesPerView={1}
-            pagination={{ clickable: true }}
-            autoplay={prefersReducedMotion() ? false : { delay: 5000, pauseOnMouseEnter: true }}
-            a11y={CAROUSEL_A11Y}
-            breakpoints={{
-              768: { slidesPerView: 2 },
-              1024: { slidesPerView: 3 },
-            }}
-            className="pb-12"
-          >
-            {testimonials.map((dep) => (
-              <SwiperSlide key={dep.id} className="h-auto">
-                <div className="h-full bg-white p-6 rounded-3xl border border-wheat/25 shadow-artisan flex flex-col justify-between">
-                  <div>
-                    <div
-                      role="img"
-                      aria-label={`Avaliação: ${dep.rating} de 5 estrelas`}
-                      className="flex items-center gap-1 text-wheat-dark mb-3"
-                    >
-                      {Array.from({ length: dep.rating }).map((_, idx) => (
-                        <span key={idx} className="text-lg leading-none">
-                          ★
-                        </span>
-                      ))}
-                    </div>
-                    <p className="text-sm text-ink leading-relaxed italic">
-                      “{dep.text}”
-                    </p>
-                  </div>
-
-                  <div className="pt-4 mt-5 border-t border-wheat/20">
-                    <strong className="block font-display text-base text-coffee">
-                      {dep.name}
-                    </strong>
-                    <span className="block text-xs text-ink-muted">{dep.neighborhood}</span>
-                    <span className="inline-block mt-2 px-2.5 py-1 rounded-full bg-cream-warm text-terracotta text-[11px] font-bold">
-                      {dep.orderHighlight}
-                    </span>
-                  </div>
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 };

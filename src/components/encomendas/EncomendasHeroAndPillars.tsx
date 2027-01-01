@@ -7,7 +7,6 @@ import {
   Clock,
   MapPin,
   MessageCircle,
-  Star,
   Users,
 } from 'lucide-react';
 import { useSiteStore } from '../../store/useSiteStore';
@@ -54,22 +53,12 @@ export const EncomendasHeroAndPillars: React.FC = () => {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5 }}
             className="lg:col-span-7 space-y-6"
           >
-            {/* Prova social rápida */}
             <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-wheat/30 text-xs">
-              <span className="inline-flex items-center gap-0.5 text-wheat">
-                <Star className="w-3.5 h-3.5 fill-wheat" />
-                <Star className="w-3.5 h-3.5 fill-wheat" />
-                <Star className="w-3.5 h-3.5 fill-wheat" />
-                <Star className="w-3.5 h-3.5 fill-wheat" />
-                <Star className="w-3.5 h-3.5 fill-wheat" />
-              </span>
-              <span className="font-bold text-wheat-light">5 Estrelas no Itinga</span>
-              <span className="text-cream/50">•</span>
               <span className="text-cream/85">Encomendas para Famílias e Empresas</span>
             </div>
 
@@ -122,8 +111,8 @@ export const EncomendasHeroAndPillars: React.FC = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ scale: 0.96 }}
+            animate={{ scale: 1 }}
             transition={{ duration: 0.55, delay: 0.1 }}
             className="lg:col-span-5"
           >

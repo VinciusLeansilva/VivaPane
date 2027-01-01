@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, Heart, Instagram, X, ZoomIn } from 'lucide-react';
+import { ExternalLink, Instagram, X, ZoomIn } from 'lucide-react';
 import { useDialog } from '../../hooks/useDialog';
 import { useSiteStore } from '../../store/useSiteStore';
 import { InstagramPost } from '../../types';
@@ -33,7 +33,7 @@ export const SocialGallerySection: React.FC = () => {
             href={business.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#833AB4] via-[#C4161C] to-[#B4530F] text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity shrink-0"
           >
             <Instagram className="w-4 h-4" />
             Seguir no Instagram
@@ -67,10 +67,6 @@ export const SocialGallerySection: React.FC = () => {
                   <p className="text-xs sm:text-sm line-clamp-3 leading-snug text-cream/95">
                     {post.caption}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-wheat-light mt-2">
-                    <Heart className="w-3.5 h-3.5 fill-wheat-light" />
-                    {post.likes} curtidas
-                  </span>
                 </div>
               </div>
             </button>
@@ -139,11 +135,6 @@ export const SocialGallerySection: React.FC = () => {
                 </div>
 
                 <div className="pt-6 mt-6 border-t border-wheat/20 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-terracotta">
-                    <Heart className="w-4 h-4 fill-terracotta" />
-                    {activePost.likes} vizinhos curtiram esta fornada
-                  </div>
-
                   <a
                     href={business.instagramUrl}
                     target="_blank"

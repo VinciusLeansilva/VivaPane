@@ -1,6 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useId, useRef, useState } from 'react';
 import { ImagePlus, Link2, Loader2, Upload } from 'lucide-react';
+import { uploadImage } from '../../services/publishing';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
+import { AdminServerContext } from './adminServerContext';
 
 interface ImagePickerFieldProps {
   label: string;
@@ -17,6 +19,8 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
   helperText = 'Envie uma foto do seu computador/celular (otimizada automaticamente) ou cole o link de uma imagem.',
   aspectClassName = 'h-44',
 }) => {
+  const isServerLogin = useContext(AdminServerContext);
+  const urlInputId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -29,7 +33,8 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
     setIsUploading(true);
     try {
       const compressedDataUrl = await compressImageFileToDataUrl(file);
-      onChange(compressedDataUrl);
+      // Com o servidor ativo a foto sobe na hora e não ocupa espaço do navegador
+      onChange(isServerLogin ? await uploadImage(compressedDataUrl) : compressedDataUrl);
     } catch (err) {
       setUploadError(
         err instanceof Error ? err.message : 'Erro ao processar a foto selecionada.'
@@ -44,9 +49,9 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <label className="block text-xs font-bold uppercase tracking-wider text-coffee">
+      <span className="block text-xs font-bold uppercase tracking-wider text-coffee">
         {label}
-      </label>
+      </span>
 
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start bg-cream/60 p-3.5 rounded-2xl border border-wheat/35">
         {/* Preview */}
@@ -99,11 +104,15 @@ export const ImagePickerField: React.FC<ImagePickerFieldProps> = ({
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted mb-1">
+            <label
+              htmlFor={urlInputId}
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted mb-1"
+            >
               <Link2 className="w-3.5 h-3.5 text-terracotta" />
               Ou cole o link (URL) da foto:
             </label>
             <input
+              id={urlInputId}
               type="text"
               value={value.startsWith('data:image') ? '' : value}
               onChange={(e) => onChange(e.target.value)}

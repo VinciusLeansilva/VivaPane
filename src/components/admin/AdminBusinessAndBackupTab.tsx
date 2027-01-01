@@ -1,8 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   Clock,
   Download,
-  KeyRound,
   MapPin,
   Plus,
   RotateCcw,
@@ -12,15 +11,18 @@ import {
   Wand2,
 } from 'lucide-react';
 import { SiteContentSnapshot, useSiteStore } from '../../store/useSiteStore';
+import { AdminPasswordCard } from './AdminPasswordCard';
 import { toLocalISODate } from '../../utils/schedule';
 import { parseSiteContent } from '../../utils/siteContentValidation';
 import { normalizeWhatsAppNumber } from '../../utils/whatsapp';
 
 interface AdminBusinessAndBackupTabProps {
+  isServerLogin: boolean;
   onNotify: (msg: string) => void;
 }
 
 export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps> = ({
+  isServerLogin,
   onNotify,
 }) => {
   const business = useSiteStore((s) => s.business);
@@ -33,11 +35,9 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
   const testimonials = useSiteStore((s) => s.testimonials);
   const faqs = useSiteStore((s) => s.faqs);
 
-  const setAdminPassword = useSiteStore((s) => s.setAdminPassword);
   const importFullBackup = useSiteStore((s) => s.importFullBackup);
   const resetAllToDefaults = useSiteStore((s) => s.resetAllToDefaults);
 
-  const [newPass, setNewPass] = useState('');
   const importFileRef = useRef<HTMLInputElement | null>(null);
 
   const handleAutoGenerateMapsLinks = () => {
@@ -384,6 +384,7 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
                 value={row.days}
                 onChange={(e) => handleHourChange(idx, 'days', e.target.value)}
                 placeholder="Dia da semana"
+                aria-label={`Dia da linha ${idx + 1}`}
                 className="w-1/2 sm:w-56 px-3.5 py-2 rounded-xl border border-wheat/40 text-sm font-semibold text-coffee"
               />
               <input
@@ -391,6 +392,7 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
                 value={row.hours}
                 onChange={(e) => handleHourChange(idx, 'hours', e.target.value)}
                 placeholder="Ex.: 06:00–20:00 ou Fechado"
+                aria-label={`Horário de ${row.days}`}
                 className="flex-1 px-3.5 py-2 rounded-xl border border-wheat/40 text-sm"
               />
               <button
@@ -398,6 +400,7 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
                 onClick={() => handleRemoveHourRow(idx)}
                 className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100"
                 title="Remover linha"
+                aria-label={`Remover ${row.days}`}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -413,8 +416,8 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
             Backup: Exportar & Importar Dados
           </h3>
           <p className="text-xs text-ink-muted leading-relaxed">
-            Como os dados são salvos instantaneamente neste navegador, você pode baixar um arquivo{' '}
-            <strong>.json</strong> com todos os seus produtos e fotos para guardar de segurança ou importar em outro computador/celular.
+            Baixe um arquivo{' '}
+            <strong>.json</strong> com todos os seus produtos e fotos para guardar de segurança ou levar o rascunho para outro computador ou celular.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
@@ -465,43 +468,7 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl border border-wheat/30 shadow-artisan space-y-4">
-          <h3 className="font-display font-bold text-xl text-coffee flex items-center gap-2">
-            <KeyRound className="w-5 h-5 text-terracotta" />
-            Senha de Acesso do Administrador
-          </h3>
-          <p className="text-xs text-ink-muted leading-relaxed">
-            Altere a senha usada para abrir a tela <strong>/admin</strong> neste dispositivo.
-          </p>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (newPass.trim().length < 4) {
-                window.alert('Escolha uma senha com pelo menos 4 caracteres.');
-                return;
-              }
-              setAdminPassword(newPass.trim());
-              setNewPass('');
-              onNotify('Nova senha do painel salva com sucesso!');
-            }}
-            className="flex flex-col sm:flex-row gap-2.5 pt-1"
-          >
-            <input
-              type="password"
-              value={newPass}
-              onChange={(e) => setNewPass(e.target.value)}
-              placeholder="Digite a nova senha..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-wheat/40 text-sm"
-            />
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-coffee hover:bg-coffee-light text-cream font-bold text-sm shrink-0"
-            >
-              Atualizar Senha
-            </button>
-          </form>
-        </div>
+        <AdminPasswordCard isServerLogin={isServerLogin} onNotify={onNotify} />
       </div>
     </div>
   );

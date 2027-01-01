@@ -21,6 +21,7 @@ import {
   TestimonialItem,
 } from '../types';
 import { parseSiteContent, PartialSiteContent } from '../utils/siteContentValidation';
+import type { PublishedContent } from '../services/publishing';
 import { createSafeStorage, useStorageStatus } from './safeStorage';
 
 export interface SiteContentSnapshot {
@@ -36,6 +37,10 @@ export interface SiteContentSnapshot {
 
 interface SiteStoreState extends SiteContentSnapshot {
   adminPassword: string;
+  /** Há alterações neste navegador que ainda não foram publicadas. */
+  hasDraft: boolean;
+  /** Versão publicada sobre a qual o conteúdo atual se baseia. */
+  publishedVersion: string | null;
 
   updateBusiness: (patch: Partial<BusinessConfig>) => void;
   updateHeroImages: (patch: Partial<HeroImages>) => void;
@@ -69,6 +74,9 @@ interface SiteStoreState extends SiteContentSnapshot {
   setAdminPassword: (newPassword: string) => void;
   importFullBackup: (payload: PartialSiteContent) => void;
   resetAllToDefaults: () => void;
+  applyPublished: (published: PublishedContent) => void;
+  /** Conclui uma publicação, preservando o que foi editado enquanto ela corria. */
+  finishPublishing: (published: PublishedContent, sent: SiteContentSnapshot) => void;
 }
 
 function slugifyId(prefix: string, text: string): string {
@@ -117,156 +125,186 @@ const getInitialSnapshot = (): SiteContentSnapshot => ({
 
 export const useSiteStore = create<SiteStoreState>()(
   persist(
-    (set) => ({
-      ...getInitialSnapshot(),
-      adminPassword: 'vivapane2026',
+    (set, get) => {
+      /** Toda alteração feita no painel vira rascunho até ser publicada. */
+      const edit = (change: (state: SiteStoreState) => Partial<SiteContentSnapshot>) =>
+        set((state) => ({ ...change(state), hasDraft: true }));
 
-      updateBusiness: (patch) =>
-        set((state) => ({
-          business: { ...state.business, ...patch },
-        })),
+      return {
+        ...getInitialSnapshot(),
+        hasDraft: false,
+        publishedVersion: null,
+        adminPassword: 'vivapane2026',
 
-      updateHeroImages: (patch) =>
-        set((state) => ({
-          heroImages: { ...state.heroImages, ...patch },
-        })),
+        updateBusiness: (patch) =>
+          edit((state) => ({
+            business: { ...state.business, ...patch },
+          })),
 
-      updateCategory: (id, patch) =>
-        set((state) => ({
-          categories: state.categories.map((cat) =>
-            cat.id === id ? { ...cat, ...patch } : cat
-          ),
-        })),
+        updateHeroImages: (patch) =>
+          edit((state) => ({
+            heroImages: { ...state.heroImages, ...patch },
+          })),
 
-      addProduct: (product) =>
-        set((state) => {
-          const newProduct: ProductItem = {
-            ...product,
-            id: product.id || slugifyId('prod', product.name),
-            active: product.active ?? true,
-          };
-          return { products: [newProduct, ...state.products] };
-        }),
+        updateCategory: (id, patch) =>
+          edit((state) => ({
+            categories: state.categories.map((cat) =>
+              cat.id === id ? { ...cat, ...patch } : cat
+            ),
+          })),
 
-      updateProduct: (id, patch) =>
-        set((state) => ({
-          products: state.products.map((p) =>
-            p.id === id ? { ...p, ...patch } : p
-          ),
-        })),
+        addProduct: (product) =>
+          edit((state) => {
+            const newProduct: ProductItem = {
+              ...product,
+              id: product.id || slugifyId('prod', product.name),
+              active: product.active ?? true,
+            };
+            return { products: [newProduct, ...state.products] };
+          }),
 
-      deleteProduct: (id) =>
-        set((state) => ({
-          products: state.products.filter((p) => p.id !== id),
-        })),
+        updateProduct: (id, patch) =>
+          edit((state) => ({
+            products: state.products.map((p) =>
+              p.id === id ? { ...p, ...patch } : p
+            ),
+          })),
 
-      moveProduct: (id, direction) =>
-        set((state) => ({
-          products: moveArrayItem(state.products, id, direction),
-        })),
+        deleteProduct: (id) =>
+          edit((state) => ({
+            products: state.products.filter((p) => p.id !== id),
+          })),
 
-      addKit: (kit) =>
-        set((state) => {
-          const newKit: SpecialKitItem = {
-            ...kit,
-            id: kit.id || slugifyId('kit', kit.name),
-            active: kit.active ?? true,
-          };
-          return { specialKits: [newKit, ...state.specialKits] };
-        }),
+        moveProduct: (id, direction) =>
+          edit((state) => ({
+            products: moveArrayItem(state.products, id, direction),
+          })),
 
-      updateKit: (id, patch) =>
-        set((state) => ({
-          specialKits: state.specialKits.map((k) =>
-            k.id === id ? { ...k, ...patch } : k
-          ),
-        })),
+        addKit: (kit) =>
+          edit((state) => {
+            const newKit: SpecialKitItem = {
+              ...kit,
+              id: kit.id || slugifyId('kit', kit.name),
+              active: kit.active ?? true,
+            };
+            return { specialKits: [newKit, ...state.specialKits] };
+          }),
 
-      deleteKit: (id) =>
-        set((state) => ({
-          specialKits: state.specialKits.filter((k) => k.id !== id),
-        })),
+        updateKit: (id, patch) =>
+          edit((state) => ({
+            specialKits: state.specialKits.map((k) =>
+              k.id === id ? { ...k, ...patch } : k
+            ),
+          })),
 
-      moveKit: (id, direction) =>
-        set((state) => ({
-          specialKits: moveArrayItem(state.specialKits, id, direction),
-        })),
+        deleteKit: (id) =>
+          edit((state) => ({
+            specialKits: state.specialKits.filter((k) => k.id !== id),
+          })),
 
-      addInstagramPost: (post) =>
-        set((state) => {
-          const newPost: InstagramPost = {
-            ...post,
-            id: post.id || slugifyId('insta', post.tag || 'post'),
-          };
-          return { instagramPosts: [newPost, ...state.instagramPosts] };
-        }),
+        moveKit: (id, direction) =>
+          edit((state) => ({
+            specialKits: moveArrayItem(state.specialKits, id, direction),
+          })),
 
-      updateInstagramPost: (id, patch) =>
-        set((state) => ({
-          instagramPosts: state.instagramPosts.map((p) =>
-            p.id === id ? { ...p, ...patch } : p
-          ),
-        })),
+        addInstagramPost: (post) =>
+          edit((state) => {
+            const newPost: InstagramPost = {
+              ...post,
+              id: post.id || slugifyId('insta', post.tag || 'post'),
+            };
+            return { instagramPosts: [newPost, ...state.instagramPosts] };
+          }),
 
-      deleteInstagramPost: (id) =>
-        set((state) => ({
-          instagramPosts: state.instagramPosts.filter((p) => p.id !== id),
-        })),
+        updateInstagramPost: (id, patch) =>
+          edit((state) => ({
+            instagramPosts: state.instagramPosts.map((p) =>
+              p.id === id ? { ...p, ...patch } : p
+            ),
+          })),
 
-      addTestimonial: (item) =>
-        set((state) => {
-          const newItem: TestimonialItem = {
-            ...item,
-            id: item.id || slugifyId('dep', item.name),
-          };
-          return { testimonials: [newItem, ...state.testimonials] };
-        }),
+        deleteInstagramPost: (id) =>
+          edit((state) => ({
+            instagramPosts: state.instagramPosts.filter((p) => p.id !== id),
+          })),
 
-      updateTestimonial: (id, patch) =>
-        set((state) => ({
-          testimonials: state.testimonials.map((t) =>
-            t.id === id ? { ...t, ...patch } : t
-          ),
-        })),
+        addTestimonial: (item) =>
+          edit((state) => {
+            const newItem: TestimonialItem = {
+              ...item,
+              id: item.id || slugifyId('dep', item.name),
+            };
+            return { testimonials: [newItem, ...state.testimonials] };
+          }),
 
-      deleteTestimonial: (id) =>
-        set((state) => ({
-          testimonials: state.testimonials.filter((t) => t.id !== id),
-        })),
+        updateTestimonial: (id, patch) =>
+          edit((state) => ({
+            testimonials: state.testimonials.map((t) =>
+              t.id === id ? { ...t, ...patch } : t
+            ),
+          })),
 
-      addFaq: (item) =>
-        set((state) => {
-          const newFaq: FaqItem = {
-            ...item,
-            id: item.id || slugifyId('faq', item.question),
-          };
-          return { faqs: [...state.faqs, newFaq] };
-        }),
+        deleteTestimonial: (id) =>
+          edit((state) => ({
+            testimonials: state.testimonials.filter((t) => t.id !== id),
+          })),
 
-      updateFaq: (id, patch) =>
-        set((state) => ({
-          faqs: state.faqs.map((f) =>
-            f.id === id ? { ...f, ...patch } : f
-          ),
-        })),
+        addFaq: (item) =>
+          edit((state) => {
+            const newFaq: FaqItem = {
+              ...item,
+              id: item.id || slugifyId('faq', item.question),
+            };
+            return { faqs: [...state.faqs, newFaq] };
+          }),
 
-      deleteFaq: (id) =>
-        set((state) => ({
-          faqs: state.faqs.filter((f) => f.id !== id),
-        })),
+        updateFaq: (id, patch) =>
+          edit((state) => ({
+            faqs: state.faqs.map((f) =>
+              f.id === id ? { ...f, ...patch } : f
+            ),
+          })),
 
-      setAdminPassword: (newPassword) =>
-        set({ adminPassword: newPassword.trim() || 'vivapane2026' }),
+        deleteFaq: (id) =>
+          edit((state) => ({
+            faqs: state.faqs.filter((f) => f.id !== id),
+          })),
 
-      importFullBackup: (payload) =>
-        set((state) => ({
-          ...payload,
-          business: { ...state.business, ...payload.business },
-          heroImages: { ...state.heroImages, ...payload.heroImages },
-        })),
+        setAdminPassword: (newPassword) =>
+          set({ adminPassword: newPassword.trim() || 'vivapane2026' }),
 
-      resetAllToDefaults: () => set(() => ({ ...getInitialSnapshot() })),
-    }),
+        importFullBackup: (payload) =>
+          edit((state) => ({
+            ...payload,
+            business: { ...state.business, ...payload.business },
+            heroImages: { ...state.heroImages, ...payload.heroImages },
+          })),
+
+        resetAllToDefaults: () => edit(() => getInitialSnapshot()),
+
+        finishPublishing: (published, sent) => {
+          const current = getSiteSnapshot();
+          const isUnchanged = (Object.keys(sent) as (keyof SiteContentSnapshot)[]).every(
+            (section) => current[section] === sent[section]
+          );
+          if (isUnchanged) get().applyPublished(published);
+          else set({ publishedVersion: published.version });
+        },
+
+        applyPublished: ({ version, content }) =>
+          set(() => {
+            const defaults = getInitialSnapshot();
+            return {
+              ...defaults,
+              ...content,
+              business: { ...defaults.business, ...content?.business },
+              heroImages: { ...defaults.heroImages, ...content?.heroImages },
+              publishedVersion: version,
+              hasDraft: false,
+            };
+          }),
+      };
+    },
     {
       name: 'viva-pane-site-admin-v1',
       version: 1,
@@ -276,16 +314,32 @@ export const useSiteStore = create<SiteStoreState>()(
       merge: (persisted, current) => {
         if (!persisted) return current;
         const { data } = parseSiteContent(persisted);
-        const { adminPassword } = persisted as { adminPassword?: unknown };
+        const saved = persisted as Record<string, unknown>;
+        const adminPassword =
+          typeof saved.adminPassword === 'string' ? saved.adminPassword : current.adminPassword;
+        // Dados salvos antes de existir publicação são edições do painel, logo rascunho
+        const hasDraft = saved.hasDraft !== false;
+        const publishedVersion =
+          typeof saved.publishedVersion === 'string' ? saved.publishedVersion : null;
+        // Sem edição nem publicação, o salvo é só uma cópia antiga dos padrões do código
+        if (!hasDraft && !publishedVersion) return { ...current, adminPassword };
+
         return {
           ...current,
           ...data,
           business: { ...current.business, ...data.business },
           heroImages: { ...current.heroImages, ...data.heroImages },
-          adminPassword:
-            typeof adminPassword === 'string' ? adminPassword : current.adminPassword,
+          adminPassword,
+          hasDraft,
+          publishedVersion,
         };
       },
     }
   )
 );
+
+export function getSiteSnapshot(): SiteContentSnapshot {
+  const { business, heroImages, categories, products, specialKits, instagramPosts, testimonials, faqs } =
+    useSiteStore.getState();
+  return { business, heroImages, categories, products, specialKits, instagramPosts, testimonials, faqs };
+}

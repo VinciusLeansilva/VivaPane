@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BUSINESS_CONFIG } from '../src/config/business';
 import {
@@ -15,6 +14,7 @@ import { getSafeMapsEmbedUrl } from '../src/utils/maps';
 import { parsePriceBRL } from '../src/utils/price';
 import { getNextOpenDate, toLocalISODate, validateSchedule } from '../src/utils/schedule';
 import { parseSiteContent } from '../src/utils/siteContentValidation';
+import { buildStructuredData } from '../src/utils/structuredData';
 import { normalizeWhatsAppNumber } from '../src/utils/whatsapp';
 
 const hours = BUSINESS_CONFIG.hoursList;
@@ -132,16 +132,22 @@ describe('links', () => {
   });
 });
 
-it('dados estruturados do index.html batem com business.ts', () => {
-  const html = readFileSync('index.html', 'utf8');
-  const jsonLd = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]);
-  expect(jsonLd.telephone.replace(/\D/g, '')).toBe(BUSINESS_CONFIG.whatsappNumber);
+describe('SEO', () => {
+  it('publica telefone e horários iguais aos do site', () => {
+    const data = JSON.parse(buildStructuredData(BUSINESS_CONFIG));
+    expect(data.telephone).toBe('+5547992242606');
+    expect(data.openingHoursSpecification).toHaveLength(6);
+    expect(data.openingHoursSpecification).toContainEqual({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '06:00',
+      closes: '19:00',
+    });
+  });
 
-  const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  names.forEach((name, index) => {
-    const spec = jsonLd.openingHoursSpecification.find((s: { dayOfWeek: string | string[] }) =>
-      [s.dayOfWeek].flat().includes(name)
-    );
-    expect(spec ? `${spec.opens}–${spec.closes}` : 'Fechado').toBe(hours[index].hours);
+  it('não deixa um texto encerrar a tag script', () => {
+    const json = buildStructuredData({ ...BUSINESS_CONFIG, name: '</script><b>' });
+    expect(json).not.toContain('<');
+    expect(JSON.parse(json).name).toBe('</script><b>');
   });
 });

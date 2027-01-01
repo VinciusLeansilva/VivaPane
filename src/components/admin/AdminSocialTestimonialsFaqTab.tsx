@@ -90,7 +90,6 @@ export const AdminSocialTestimonialsFaqTab: React.FC<
                   image:
                     'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
                   caption: 'Fornada fresquinha saindo agora aqui na Viva Pane no Itinga!',
-                  likes: 120,
                   tag: 'Novidade Viva Pane',
                 });
                 onNotify('Novo post adicionado na galeria! Edite a foto abaixo.');
@@ -115,7 +114,7 @@ export const AdminSocialTestimonialsFaqTab: React.FC<
                   onChange={(image) => updateInstagramPost(post.id, { image })}
                 />
 
-                <div className="grid grid-cols-2 gap-3">
+                <div>
                   <div>
                     <label className="block text-xs font-bold text-coffee mb-1">
                       Tag / Categoria
@@ -124,20 +123,6 @@ export const AdminSocialTestimonialsFaqTab: React.FC<
                       type="text"
                       value={post.tag}
                       onChange={(e) => updateInstagramPost(post.id, { tag: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-wheat/40 text-xs sm:text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-coffee mb-1">
-                      Curtidas exibidas
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={post.likes}
-                      onChange={(e) =>
-                        updateInstagramPost(post.id, { likes: Number(e.target.value) || 0 })
-                      }
                       className="w-full px-3 py-2 rounded-xl border border-wheat/40 text-xs sm:text-sm"
                     />
                   </div>

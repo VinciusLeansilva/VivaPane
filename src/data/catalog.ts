@@ -396,7 +396,6 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=800&q=80',
     caption:
       'Fornada saindo estalando agora no Itinga! Nada supera o cheirinho de pão quentinho logo cedo aqui na Viva Pane.',
-    likes: 184,
     tag: 'Fornada Quentinha',
   },
   {
@@ -406,7 +405,6 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
     caption:
       'Encomenda especial de fim de semana entregue com muito carinho! Já garantiu o bolo da sua próxima comemoração?',
-    likes: 247,
     tag: 'Bolos sob Encomenda',
   },
   {
@@ -416,7 +414,6 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80',
     caption:
       'Aquela vitrine de sonhos recheados que faz qualquer tarde ficar mais doce. Passa aqui pertinho do Albino!',
-    likes: 163,
     tag: 'Doces da Tarde',
   },
   {
@@ -426,7 +423,6 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
     caption:
       'Centos de salgados douradinhos e crocantes saindo no horário combinado para os eventos da nossa comunidade.',
-    likes: 198,
     tag: 'Salgados de Festa',
   },
   {
@@ -436,7 +432,6 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80',
     caption:
       'Croissants amanteigados e café passado na hora esperando por você. Bom dia, Araquari!',
-    likes: 142,
     tag: 'Cafeteria & Lanches',
   },
   {
@@ -446,49 +441,12 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
       'https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=800&q=80',
     caption:
       'Nossa cuca artesanal com farofa crocante já virou tradição nas mesas de fim de semana aqui no bairro Itinga!',
-    likes: 219,
     tag: 'Cuca Catarinense',
   },
 ];
 
-export const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: 'dep-1',
-    name: 'Mariana Souza',
-    neighborhood: 'Moradora do Itinga • Araquari',
-    text: 'Encomendei o bolo de aniversário do meu filho e um cento de salgados. Estava tudo impecável, o bolo super molhadinho e os salgados quentinhos exatamente no horário combinado!',
-    rating: 5,
-    orderHighlight: 'Bolo Festivo + Cento de Salgados',
-    focus: 'encomendas',
-  },
-  {
-    id: 'dep-2',
-    name: 'Carlos Eduardo Mendes',
-    neighborhood: 'Região da Av. Alberto Natalino Miquelute',
-    text: 'Melhor pão francês e cuca aqui pertinho do Albino! Passo quase toda tarde voltando do trabalho e o atendimento da equipe é sempre muito acolhedor.',
-    rating: 5,
-    orderHighlight: 'Cliente diário das fornadas da tarde',
-    focus: 'all',
-  },
-  {
-    id: 'dep-3',
-    name: 'Fernanda Oliveira',
-    neighborhood: 'RH Empresarial • Araquari',
-    text: 'Pedimos dois Kits Café Completo para uma reunião na empresa. Veio tudo organizado, fresquinho e muito bem servido. Facilita demais pedir direto pelo WhatsApp!',
-    rating: 5,
-    orderHighlight: 'Kit Café Completo Corporativo',
-    focus: 'encomendas',
-  },
-  {
-    id: 'dep-4',
-    name: 'Patrícia & Rodrigo Alves',
-    neighborhood: 'Bairro Itinga • Araquari',
-    text: 'No sábado de manhã já é sagrado garantir o combo de pães, pão de queijo e sonhos da Viva Pane. Qualidade artesanal de verdade aqui no nosso bairro.',
-    rating: 5,
-    orderHighlight: 'Combo Cesta em Família',
-    focus: 'encomendas',
-  },
-];
+// Só depoimentos reais e autorizados pelo cliente. Vazio, a seção não aparece no site.
+export const TESTIMONIALS: TestimonialItem[] = [];
 
 export const ENCOMENDAS_FAQS: FaqItem[] = [
   {

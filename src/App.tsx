@@ -6,6 +6,7 @@ import { OrderDrawer } from './components/global/OrderDrawer';
 import { FloatingCartButton } from './components/global/FloatingCartButton';
 import { AddedItemToast } from './components/global/AddedItemToast';
 import { ErrorBoundary } from './components/global/ErrorBoundary';
+import { PublishedContentLoader } from './components/global/PublishedContentLoader';
 import { RouteMetadataManager } from './components/global/RouteMetadataManager';
 
 const EncomendasPage = lazy(() =>
@@ -20,6 +21,7 @@ export const App: React.FC = () => {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
+          <PublishedContentLoader />
           <RouteMetadataManager />
           <AddedItemToast />
           <Suspense fallback={<div className="min-h-screen bg-cream" aria-busy="true" />}>

@@ -15,6 +15,9 @@ import {
 import { BrandLogo } from '../components/global/BrandLogo';
 import { useStorageStatus } from '../store/safeStorage';
 import { useSiteStore } from '../store/useSiteStore';
+import { ApiUnavailableError, getAdminSession, login, logout } from '../services/publishing';
+import { AdminServerContext } from '../components/admin/adminServerContext';
+import { PublishBar } from '../components/admin/PublishBar';
 import { AdminProductsTab } from '../components/admin/AdminProductsTab';
 import { AdminKitsTab } from '../components/admin/AdminKitsTab';
 import { AdminVisualsAndCategoriesTab } from '../components/admin/AdminVisualsAndCategoriesTab';
@@ -31,9 +34,11 @@ export const AdminPage: React.FC = () => {
   const products = useSiteStore((s) => s.products);
   const specialKits = useSiteStore((s) => s.specialKits);
 
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
-    return sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
-  });
+  // undefined = ainda consultando o servidor
+  const [setupProblem, setSetupProblem] = useState<string | null | undefined>(undefined);
+  const isServerLogin = setupProblem === null;
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
 
@@ -46,22 +51,74 @@ export const AdminPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    const isLocallyUnlocked = () => sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
+    getAdminSession()
+      .then((session) => {
+        setSetupProblem(session.setupProblem);
+        setIsUnlocked(session.setupProblem ? isLocallyUnlocked() : session.authenticated);
+      })
+      .catch((error: Error) => {
+        // Uma falha passageira não pode trocar a senha do servidor pela local
+        if (!(error instanceof ApiUnavailableError)) {
+          setConnectionError(error.message);
+          return;
+        }
+        setSetupProblem(error.message);
+        setIsUnlocked(isLocallyUnlocked());
+      });
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim() === adminPassword) {
-      sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+    setLoginError(null);
+    try {
+      if (isServerLogin) {
+        await login(passwordInput);
+      } else if (passwordInput.trim() === adminPassword) {
+        sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+      } else {
+        throw new Error('Senha incorreta. Tente novamente.');
+      }
       setIsUnlocked(true);
-      setLoginError(null);
       setPasswordInput('');
-    } else {
-      setLoginError('Senha incorreta. Tente novamente.');
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : 'Não foi possível entrar.');
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem(SESSION_AUTH_KEY);
-    setIsUnlocked(false);
+  const handleLogout = async () => {
+    try {
+      if (isServerLogin) await logout();
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      setIsUnlocked(false);
+    } catch {
+      window.alert('Não foi possível sair. Verifique a internet e tente de novo.');
+    }
   };
+
+  if (setupProblem === undefined) {
+    return (
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        {connectionError ? (
+          <div role="alert" className="text-center space-y-4 p-6">
+            <p className="text-sm text-coffee font-semibold">{connectionError}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-5 py-2.5 rounded-xl bg-coffee text-cream font-bold text-sm"
+            >
+              Tentar de novo
+            </button>
+          </div>
+        ) : (
+          <p role="status" className="text-sm text-ink-muted">
+            Abrindo o painel...
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (!isUnlocked) {
     return (
@@ -241,22 +298,20 @@ export const AdminPage: React.FC = () => {
             de fotos enviadas. Exporte um backup e troque algumas fotos por links antes de continuar.
           </p>
         )}
-        <p className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm">
-          <strong>As alterações ficam só neste navegador.</strong> Os clientes continuam vendo o
-          cardápio, os preços e o WhatsApp publicados no código do site. Para publicar uma mudança,
-          exporte o backup e envie a quem mantém o site.
-        </p>
-        {activeTab === 'produtos' && <AdminProductsTab onNotify={notify} />}
-        {activeTab === 'kits' && <AdminKitsTab onNotify={notify} />}
-        {activeTab === 'capas' && (
-          <AdminVisualsAndCategoriesTab onNotify={notify} />
-        )}
-        {activeTab === 'conteudo' && (
-          <AdminSocialTestimonialsFaqTab onNotify={notify} />
-        )}
-        {activeTab === 'padaria' && (
-          <AdminBusinessAndBackupTab onNotify={notify} />
-        )}
+        <PublishBar setupProblem={setupProblem} onNotify={notify} />
+        <AdminServerContext.Provider value={isServerLogin}>
+          {activeTab === 'produtos' && <AdminProductsTab onNotify={notify} />}
+          {activeTab === 'kits' && <AdminKitsTab onNotify={notify} />}
+          {activeTab === 'capas' && (
+            <AdminVisualsAndCategoriesTab onNotify={notify} />
+          )}
+          {activeTab === 'conteudo' && (
+            <AdminSocialTestimonialsFaqTab onNotify={notify} />
+          )}
+          {activeTab === 'padaria' && (
+            <AdminBusinessAndBackupTab isServerLogin={isServerLogin} onNotify={notify} />
+          )}
+        </AdminServerContext.Provider>
       </main>
     </div>
   );

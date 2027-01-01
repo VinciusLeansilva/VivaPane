@@ -108,7 +108,7 @@ const LIST_ITEM_CHECKS = {
     advanceNotice: str,
     active: optional(bool),
   }),
-  instagramPosts: matches({ id, image: str, caption: str, likes: num, tag: str }),
+  instagramPosts: matches({ id, image: str, caption: str, tag: str }),
   testimonials: matches({
     id,
     name: str,

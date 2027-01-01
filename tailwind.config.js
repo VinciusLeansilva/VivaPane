@@ -23,8 +23,8 @@ export default {
           card: '#FFFFFF',
         },
         terracotta: {
-          DEFAULT: '#B85D3B',
-          hover: '#9E4B2D',
+          DEFAULT: '#A14F30',
+          hover: '#8A3F24',
           light: '#F7E7E1',
         },
         ink: {

@@ -48,7 +48,7 @@ function rowCoversWeekday(days: string, weekday: number): boolean {
   return mentioned.includes(weekday);
 }
 
-function getWeekdaySchedule(hoursList: BusinessHoursItem[], weekday: number): DaySchedule {
+export function getWeekdaySchedule(hoursList: BusinessHoursItem[], weekday: number): DaySchedule {
   const row = hoursList.find((item) => rowCoversWeekday(item.days, weekday));
   // Sem linha para domingo, a padaria é considerada fechada nesse dia
   if (!row) return weekday === 0 ? 'closed' : null;

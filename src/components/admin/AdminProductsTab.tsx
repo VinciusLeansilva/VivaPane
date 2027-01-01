@@ -197,6 +197,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar produto..."
+            aria-label="Buscar produto"
             className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-white border border-wheat/40 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
           />
         </div>
@@ -240,6 +241,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                   <button
                     type="button"
                     title="Mover para cima"
+                    aria-label={`Mover ${product.name} para cima`}
                     onClick={() => moveProduct(product.id, 'up')}
                     className="p-1.5 rounded-lg hover:bg-cream text-coffee"
                   >
@@ -248,6 +250,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                   <button
                     type="button"
                     title="Mover para baixo"
+                    aria-label={`Mover ${product.name} para baixo`}
                     onClick={() => moveProduct(product.id, 'down')}
                     className="p-1.5 rounded-lg hover:bg-cream text-coffee"
                   >
@@ -321,6 +324,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                       type="button"
                       onClick={() => handleDelete(product)}
                       title="Excluir produto"
+                    aria-label={`Excluir ${product.name}`}
                       className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -480,7 +484,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                     type="checkbox"
                     checked={form.active !== false}
                     onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))}
-                    className="w-4 h-4 accent-[#B85D3B]"
+                    className="w-4 h-4 accent-[#A14F30]"
                   />
                   Visível no cardápio do site
                 </label>
@@ -492,7 +496,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                     onChange={(e) =>
                       setForm((f) => ({ ...f, popular: e.target.checked }))
                     }
-                    className="w-4 h-4 accent-[#B85D3B]"
+                    className="w-4 h-4 accent-[#A14F30]"
                   />
                   Marcar como Favorito / Popular
                 </label>

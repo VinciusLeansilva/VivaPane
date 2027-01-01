@@ -7,7 +7,7 @@
     --color-coffee: #3E2723;
     --color-wheat: #D4A359;
     --color-cream: #FAF6F0;
-    --color-terracotta: #B85D3B;
+    --color-terracotta: #A14F30;
     --color-ink: #1F1A17;
   }
 
@@ -33,7 +33,7 @@
 }
 
 .swiper-pagination-bullet-active {
-  background: #B85D3B !important;
+  background: #A14F30 !important;
   opacity: 1 !important;
   width: 24px !important;
   border-radius: 9999px !important;
@@ -67,5 +67,5 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B85D3B;
+  background: #A14F30;
 }

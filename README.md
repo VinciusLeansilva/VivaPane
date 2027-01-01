@@ -52,13 +52,13 @@ Abra o arquivo [`src/config/business.ts`](./src/config/business.ts):
 - **`whatsappDisplay`**: Texto exibido na tela (ex.: `'(47) 99123-4567'`).
 - **`streetAddress`**: Preencha a rua e o número exato no Bairro Itinga.
 - **`hoursSummary` / `hoursList`**: Ajuste os horários de Segunda a Sábado e Domingos/Feriados.
-- Atualize também telefone, endereço e horários do JSON-LD em [`index.html`](./index.html); `npm test` falha se telefone ou horários divergirem.
+- Os dados estruturados do Google são gerados a partir deste arquivo.
 
 ### 2. Alterar Preços, Descrições e Kits de Encomenda
 Abra o arquivo [`src/data/catalog.ts`](./src/data/catalog.ts):
 - **`MENU_PRODUCTS`**: Lista completa de itens do cardápio diário (`price`, `name`, `description`, `unitLabel`, `category`).
 - **`SPECIAL_KITS`**: Os 4 kits/combos em destaque da página `/encomendas` (`price`, `includes`, `serves`, `badge`).
-- **`ENCOMENDAS_FAQS`** e **`TESTIMONIALS`**: Perguntas frequentes e avaliações de clientes.
+- **`ENCOMENDAS_FAQS`** e **`TESTIMONIALS`**: Perguntas frequentes e avaliações de clientes (use só depoimentos reais; vazio, a seção não aparece).
 
 ### 3. Trocar Fotos Pelas Fotos Oficiais do `@vivapanepanificadora`
 - Todas as fotos do projeto estão marcadas com o comentário **`// TROCAR FOTO`** em [`src/data/catalog.ts`](./src/data/catalog.ts) (e na tag `og:image` em [`index.html`](./index.html)).
@@ -66,6 +66,19 @@ Abra o arquivo [`src/data/catalog.ts`](./src/data/catalog.ts):
   1. Crie uma pasta `public/fotos/` e coloque suas imagens lá (ex.: `public/fotos/cuca-banana.jpg`).
   2. Em `src/data/catalog.ts`, substitua a URL por `'/fotos/cuca-banana.jpg'`.
 
-### 4. Limites do painel `/admin`
-- O painel grava **somente no navegador em que foi usado** (`localStorage`). Os clientes continuam vendo o que está em `business.ts` e `catalog.ts` até uma nova publicação do código.
-- A senha é apenas uma trava de tela local, não uma proteção de servidor.
+### 4. Publicar pelo painel `/admin`
+O painel guarda as edições como **rascunho** no navegador. O botão **Publicar no site** leva tudo para os clientes, sem novo deploy.
+
+**Ativar (uma única vez, na Hostinger):**
+1. Abra o Gerenciador de Arquivos e entre em `domains/<endereço-do-site>/`, a pasta que **contém** `public_html`.
+2. Crie a pasta `viva-pane-data` e, dentro dela, o arquivo `senha.txt` com uma senha de pelo menos 12 caracteres.
+3. Entre em `/admin` com essa senha. O arquivo passa a guardar só a versão criptografada.
+
+Esqueceu a senha? Escreva uma nova em `senha.txt`.
+
+- Conteúdo, fotos e as 20 últimas publicações (`historico/`) ficam em `viva-pane-data`, que os deploys não tocam.
+- Depois da primeira publicação, o conteúdo do painel vale mais que `business.ts` e `catalog.ts`.
+- `npm run dev` não executa PHP: nele o painel funciona só como rascunho local.
+
+### 5. Domínio próprio
+Ao conectar um domínio, atualize `SITE_URL` em [`src/config/pages.ts`](./src/config/pages.ts).

@@ -19,8 +19,8 @@ export const HeroInstitutional: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Texto e CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 24 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.55 }}
           className="lg:col-span-7 space-y-6"
         >
@@ -91,8 +91,8 @@ export const HeroInstitutional: React.FC = () => {
 
         {/* Composição Visual Artesanal */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ scale: 0.96 }}
+          animate={{ scale: 1 }}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="lg:col-span-5 relative"
         >

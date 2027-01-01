@@ -311,7 +311,7 @@ export const OrderDrawer: React.FC = () => {
                             name="fulfillment"
                             checked={customer.fulfillment === 'retirada'}
                             onChange={() => updateCustomer({ fulfillment: 'retirada' })}
-                            className="mt-1 accent-[#B85D3B]"
+                            className="mt-1 accent-[#A14F30]"
                           />
                           <div className="flex-1">
                             <span className="font-bold text-sm text-coffee flex items-center gap-1.5">
@@ -336,7 +336,7 @@ export const OrderDrawer: React.FC = () => {
                             name="fulfillment"
                             checked={customer.fulfillment === 'entrega'}
                             onChange={() => updateCustomer({ fulfillment: 'entrega' })}
-                            className="mt-1 accent-[#B85D3B]"
+                            className="mt-1 accent-[#A14F30]"
                           />
                           <div className="flex-1">
                             <span className="font-bold text-sm text-coffee flex items-center gap-1.5">
