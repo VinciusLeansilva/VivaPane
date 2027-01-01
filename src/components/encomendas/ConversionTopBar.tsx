@@ -2,13 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag } from 'lucide-react';
 import { BrandLogo } from '../global/BrandLogo';
+import { useCart } from '../../hooks/useCart';
 import { useCartStore } from '../../store/useCartStore';
 
 export const ConversionTopBar: React.FC = () => {
-  const items = useCartStore((s) => s.items);
+  const { totalCount } = useCart();
   const openDrawer = useCartStore((s) => s.openDrawer);
 
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <header className="sticky top-0 z-40 bg-coffee text-cream border-b border-wheat/25 shadow-md">
@@ -45,6 +45,7 @@ export const ConversionTopBar: React.FC = () => {
           <button
             type="button"
             onClick={openDrawer}
+            data-cart-trigger
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-wheat hover:bg-wheat-light text-coffee font-extrabold text-xs sm:text-sm shadow transition-transform active:scale-95"
           >
             <ShoppingBag className="w-4 h-4" />

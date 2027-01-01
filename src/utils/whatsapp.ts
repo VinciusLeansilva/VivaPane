@@ -1,3 +1,4 @@
+import { BUSINESS_CONFIG } from '../config/business';
 import { useSiteStore } from '../store/useSiteStore';
 import { CartItem, CustomerOrderForm } from '../types';
 
@@ -15,12 +16,16 @@ export function formatDateBR(isoDate: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-export function isSundayDate(isoDate: string): boolean {
-  if (!isoDate) return false;
-  const parts = isoDate.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
-  const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
-  return localDate.getDay() === 0;
+/** Número com DDI 55 + DDD, pronto para o wa.me, ou null se estiver incompleto. */
+export function normalizeWhatsAppNumber(raw: string): string | null {
+  const digits = raw.replace(/\D/g, '');
+  if (/^55\d{10,11}$/.test(digits)) return digits;
+  if (/^\d{10,11}$/.test(digits)) return `55${digits}`;
+  return null;
+}
+
+function getOrderPhone(raw: string): string {
+  return normalizeWhatsAppNumber(raw) ?? BUSINESS_CONFIG.whatsappNumber;
 }
 
 export function buildWhatsAppOrderUrl(
@@ -29,7 +34,7 @@ export function buildWhatsAppOrderUrl(
   subtotal: number
 ): string {
   const business = useSiteStore.getState().business;
-  const cleanPhone = business.whatsappNumber.replace(/\D/g, '');
+  const cleanPhone = getOrderPhone(business.whatsappNumber);
 
   const lines: string[] = [
     `🥖 *NOVO PEDIDO — ${business.name.toUpperCase()}*`,
@@ -85,7 +90,7 @@ export function buildWhatsAppOrderUrl(
 
 export function buildDirectWhatsAppUrl(customMessage?: string, overridePhone?: string): string {
   const business = useSiteStore.getState().business;
-  const cleanPhone = (overridePhone || business.whatsappNumber).replace(/\D/g, '');
+  const cleanPhone = getOrderPhone(overridePhone || business.whatsappNumber);
   const message =
     customMessage ||
     `Olá, equipe ${business.name}! Gostaria de tirar uma dúvida sobre cardápio e encomendas no Itinga.`;

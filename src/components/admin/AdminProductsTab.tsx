@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -12,8 +12,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useDialog } from '../../hooks/useDialog';
 import { useSiteStore } from '../../store/useSiteStore';
 import { MenuCategorySlug, ProductItem } from '../../types';
+import { parsePriceBRL } from '../../utils/price';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 import { ImagePickerField } from './ImagePickerField';
 
@@ -53,6 +55,9 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<Omit<ProductItem, 'id'>>(EMPTY_PRODUCT_FORM);
+  const [priceError, setPriceError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialog(isModalOpen, () => setIsModalOpen(false), dialogRef);
   const [priceInput, setPriceInput] = useState('12,90');
 
   const filtered = useMemo(() => {
@@ -71,6 +76,7 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
     setEditingId(null);
     setForm(EMPTY_PRODUCT_FORM);
     setPriceInput('12,90');
+    setPriceError(null);
     setIsModalOpen(true);
   };
 
@@ -88,14 +94,18 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
       active: product.active !== false,
     });
     setPriceInput(product.price.toFixed(2).replace('.', ','));
+    setPriceError(null);
     setIsModalOpen(true);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericPrice = Number(priceInput.replace(/\./g, '').replace(',', '.'));
+    const numericPrice = parsePriceBRL(priceInput);
     if (!form.name.trim()) return;
-    if (Number.isNaN(numericPrice) || numericPrice < 0) return;
+    if (numericPrice === null) {
+      setPriceError('Preço inválido. Use o formato 12,90.');
+      return;
+    }
 
     const payload: Omit<ProductItem, 'id'> = {
       ...form,
@@ -326,9 +336,16 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
       {/* Modal de Criar / Editar Produto */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-xs p-4 overflow-y-auto flex items-center justify-center">
-          <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-wheat/35 my-8">
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="produto-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-wheat/35 my-8 focus:outline-none"
+          >
             <div className="px-6 py-4 bg-coffee text-cream flex items-center justify-between">
-              <h3 className="font-display font-bold text-xl">
+              <h3 id="produto-modal-title" className="font-display font-bold text-xl">
                 {editingId ? 'Editar Produto' : 'Adicionar Novo Produto'}
               </h3>
               <button
@@ -349,10 +366,11 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-8">
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="produto-campo-1" className="block text-xs font-bold text-coffee mb-1">
                     Nome do Produto *
                   </label>
                   <input
+                    id="produto-campo-1"
                     type="text"
                     required
                     value={form.name}
@@ -363,26 +381,36 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                 </div>
 
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="produto-campo-2" className="block text-xs font-bold text-coffee mb-1">
                     Preço (R$) *
                   </label>
                   <input
+                    id="produto-campo-2"
                     type="text"
                     required
+                    inputMode="decimal"
+                    aria-invalid={priceError !== null}
+                    aria-describedby={priceError ? 'produto-price-error' : undefined}
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
                     placeholder="Ex.: 26,90"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-wheat/40 text-sm font-bold text-coffee focus:outline-none focus:ring-2 focus:ring-terracotta"
                   />
+                  {priceError && (
+                    <p id="produto-price-error" role="alert" className="text-xs font-semibold text-red-600 mt-1">
+                      {priceError}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="produto-campo-3" className="block text-xs font-bold text-coffee mb-1">
                     Categoria *
                   </label>
                   <select
+                    id="produto-campo-3"
                     value={form.category}
                     onChange={(e) =>
                       setForm((f) => ({
@@ -401,10 +429,11 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="produto-campo-4" className="block text-xs font-bold text-coffee mb-1">
                     Unidade / Porção
                   </label>
                   <input
+                    id="produto-campo-4"
                     type="text"
                     value={form.unitLabel || ''}
                     onChange={(e) => setForm((f) => ({ ...f, unitLabel: e.target.value }))}
@@ -414,10 +443,11 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="produto-campo-5" className="block text-xs font-bold text-coffee mb-1">
                     Selo de Destaque (Opcional)
                   </label>
                   <input
+                    id="produto-campo-5"
                     type="text"
                     value={form.badge || ''}
                     onChange={(e) => setForm((f) => ({ ...f, badge: e.target.value }))}
@@ -428,10 +458,11 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-coffee mb-1">
+                <label htmlFor="produto-campo-6" className="block text-xs font-bold text-coffee mb-1">
                   Descrição Apetitosa *
                 </label>
                 <textarea
+                  id="produto-campo-6"
                   rows={3}
                   required
                   value={form.description}

@@ -37,6 +37,9 @@ npm run build
 
 # 4. Visualizar build de produção localmente
 npm run preview
+
+# 5. Rodar os testes
+npm test
 ```
 
 ---
@@ -49,7 +52,7 @@ Abra o arquivo [`src/config/business.ts`](./src/config/business.ts):
 - **`whatsappDisplay`**: Texto exibido na tela (ex.: `'(47) 99123-4567'`).
 - **`streetAddress`**: Preencha a rua e o número exato no Bairro Itinga.
 - **`hoursSummary` / `hoursList`**: Ajuste os horários de Segunda a Sábado e Domingos/Feriados.
-- *(Opcional)* Atualize também o telefone e endereço estruturado para o Google no JSON-LD em [`index.html`](./index.html).
+- Atualize também telefone, endereço e horários do JSON-LD em [`index.html`](./index.html); `npm test` falha se telefone ou horários divergirem.
 
 ### 2. Alterar Preços, Descrições e Kits de Encomenda
 Abra o arquivo [`src/data/catalog.ts`](./src/data/catalog.ts):
@@ -62,3 +65,7 @@ Abra o arquivo [`src/data/catalog.ts`](./src/data/catalog.ts):
 - Para usar fotos próprias salvas no projeto:
   1. Crie uma pasta `public/fotos/` e coloque suas imagens lá (ex.: `public/fotos/cuca-banana.jpg`).
   2. Em `src/data/catalog.ts`, substitua a URL por `'/fotos/cuca-banana.jpg'`.
+
+### 4. Limites do painel `/admin`
+- O painel grava **somente no navegador em que foi usado** (`localStorage`). Os clientes continuam vendo o que está em `business.ts` e `catalog.ts` até uma nova publicação do código.
+- A senha é apenas uma trava de tela local, não uma proteção de servidor.

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { MenuCategorySlug } from '../../types';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
+import { normalizeText } from '../../utils/text';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 const FILTER_TABS: { id: MenuCategorySlug; label: string }[] = [
@@ -28,7 +29,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
     setSelectedCategory(catId);
     const menuEl = document.getElementById('cardapio');
     if (menuEl) {
-      menuEl.scrollIntoView({ behavior: 'smooth' });
+      menuEl.scrollIntoView();
     }
   };
 
@@ -37,11 +38,11 @@ export const CategoriesAndMenuSection: React.FC = () => {
       if (product.active === false) return false;
       const matchesCategory =
         selectedCategory === 'todos' || product.category === selectedCategory;
-      const q = searchQuery.trim().toLowerCase();
+      const q = normalizeText(searchQuery);
       const matchesQuery =
         !q ||
-        product.name.toLowerCase().includes(q) ||
-        product.description.toLowerCase().includes(q);
+        normalizeText(product.name).includes(q) ||
+        normalizeText(product.description).includes(q);
       return matchesCategory && matchesQuery;
     });
   }, [products, selectedCategory, searchQuery]);
@@ -74,6 +75,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                 <motion.button
                   key={cat.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleCategoryCardClick(cat.id)}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -88,7 +90,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                   <div className="relative h-44 overflow-hidden">
                     <img
                       src={cat.image}
-                      alt={cat.title}
+                      alt=""
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -154,6 +156,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedCategory(tab.id)}
                   className={`shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
                     active
@@ -167,12 +170,20 @@ export const CategoriesAndMenuSection: React.FC = () => {
             })}
           </div>
 
+          <p role="status" className="sr-only">
+            {filteredProducts.length === 1
+              ? '1 item encontrado'
+              : `${filteredProducts.length} itens encontrados`}
+          </p>
+
           {/* Lista de Produtos */}
           {filteredProducts.length === 0 ? (
             <div className="bg-white rounded-3xl p-10 text-center border border-wheat/25 shadow-artisan">
               <UtensilsCrossed className="w-10 h-10 text-terracotta mx-auto mb-3" />
               <h3 className="font-display font-bold text-xl text-coffee">
-                Nenhum item encontrado para "{searchQuery}"
+                {searchQuery.trim()
+                  ? `Nenhum item encontrado para "${searchQuery.trim()}"`
+                  : 'Nenhum item disponível nesta categoria agora'}
               </h3>
               <p className="text-sm text-ink-muted mt-1 mb-5">
                 Tente buscar outro termo ou limpar os filtros para ver todo o cardápio.
@@ -246,13 +257,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() =>
-                            addItem({
-                              id: product.id,
-                              name: product.name,
-                              price: product.price,
-                              unitLabel: product.unitLabel,
-                              image: product.image,
-                            })
+                            addItem({ id: product.id, name: product.name })
                           }
                           className="w-full py-2.5 px-4 rounded-xl bg-coffee hover:bg-terracotta text-cream font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
                         >

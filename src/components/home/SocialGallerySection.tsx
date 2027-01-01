@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Heart, Instagram, X, ZoomIn } from 'lucide-react';
+import { useDialog } from '../../hooks/useDialog';
 import { useSiteStore } from '../../store/useSiteStore';
 import { InstagramPost } from '../../types';
 
 export const SocialGallerySection: React.FC = () => {
   const [activePost, setActivePost] = useState<InstagramPost | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialog(activePost !== null, () => setActivePost(null), dialogRef);
   const instagramPosts = useSiteStore((s) => s.instagramPosts);
   const business = useSiteStore((s) => s.business);
 
@@ -90,7 +93,12 @@ export const SocialGallerySection: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-3xl overflow-hidden max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 shadow-2xl border border-wheat/30"
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Foto ampliada"
+              tabIndex={-1}
+              className="bg-white rounded-3xl max-h-[90vh] overflow-y-auto focus:outline-none max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 shadow-2xl border border-wheat/30"
             >
               <div className="aspect-square bg-cream-warm">
                 <img

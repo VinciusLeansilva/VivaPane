@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BrandLogo } from '../components/global/BrandLogo';
+import { useStorageStatus } from '../store/safeStorage';
 import { useSiteStore } from '../store/useSiteStore';
 import { AdminProductsTab } from '../components/admin/AdminProductsTab';
 import { AdminKitsTab } from '../components/admin/AdminKitsTab';
@@ -26,6 +27,7 @@ const SESSION_AUTH_KEY = 'viva_pane_admin_unlocked';
 
 export const AdminPage: React.FC = () => {
   const adminPassword = useSiteStore((s) => s.adminPassword);
+  const saveFailed = useStorageStatus((s) => s.saveFailed);
   const products = useSiteStore((s) => s.products);
   const specialKits = useSiteStore((s) => s.specialKits);
 
@@ -78,12 +80,13 @@ export const AdminPage: React.FC = () => {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-coffee mb-1.5">
+              <label htmlFor="login-campo-1" className="block text-xs font-bold text-coffee mb-1.5">
                 Senha do Administrador
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-terracotta absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-campo-1"
                   type="password"
                   autoFocus
                   value={passwordInput}
@@ -92,15 +95,10 @@ export const AdminPage: React.FC = () => {
                   className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-wheat/45 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                 />
               </div>
-              {adminPassword === 'vivapane2026' && (
-                <span className="block text-[11px] text-ink-muted mt-1.5">
-                  Senha inicial padrão: <code className="font-bold text-coffee">vivapane2026</code> (você pode alterá-la em Dados &amp; Backup).
-                </span>
-              )}
             </div>
 
             {loginError && (
-              <p className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+              <p role="alert" className="text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
                 {loginError}
               </p>
             )}
@@ -126,6 +124,11 @@ export const AdminPage: React.FC = () => {
     );
   }
 
+  // Não confirma como salvo o que o navegador recusou gravar
+  const notify = (message: string) => {
+    if (!useStorageStatus.getState().saveFailed) setToastMessage(message);
+  };
+
   const TABS: { id: AdminTabId; label: string; icon: React.ElementType; count?: number }[] = [
     { id: 'produtos', label: 'Produtos do Cardápio', icon: Package, count: products.length },
     { id: 'kits', label: 'Kits & Encomendas', icon: Sparkles, count: specialKits.length },
@@ -137,19 +140,21 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-cream flex flex-col">
       {/* Toast de Confirmação */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-4 right-4 z-50 bg-[#1B7F43] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-bold border border-white/20"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div role="status" aria-live="polite">
+        <AnimatePresence>
+          {toastMessage && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="fixed top-4 right-4 z-50 bg-[#1B7F43] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-bold border border-white/20"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{toastMessage}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Topbar do Painel */}
       <header className="sticky top-0 z-40 bg-coffee text-cream border-b border-wheat/25 shadow-md">
@@ -200,6 +205,7 @@ export const AdminPage: React.FC = () => {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveTab(tab.id)}
                 className={`shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
                   active
@@ -226,16 +232,30 @@ export const AdminPage: React.FC = () => {
 
       {/* Área Principal */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'produtos' && <AdminProductsTab onNotify={setToastMessage} />}
-        {activeTab === 'kits' && <AdminKitsTab onNotify={setToastMessage} />}
+        {saveFailed && (
+          <p
+            role="alert"
+            className="mb-4 p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-sm font-semibold"
+          >
+            A última alteração NÃO foi salva: o navegador está sem espaço, provavelmente por excesso
+            de fotos enviadas. Exporte um backup e troque algumas fotos por links antes de continuar.
+          </p>
+        )}
+        <p className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm">
+          <strong>As alterações ficam só neste navegador.</strong> Os clientes continuam vendo o
+          cardápio, os preços e o WhatsApp publicados no código do site. Para publicar uma mudança,
+          exporte o backup e envie a quem mantém o site.
+        </p>
+        {activeTab === 'produtos' && <AdminProductsTab onNotify={notify} />}
+        {activeTab === 'kits' && <AdminKitsTab onNotify={notify} />}
         {activeTab === 'capas' && (
-          <AdminVisualsAndCategoriesTab onNotify={setToastMessage} />
+          <AdminVisualsAndCategoriesTab onNotify={notify} />
         )}
         {activeTab === 'conteudo' && (
-          <AdminSocialTestimonialsFaqTab onNotify={setToastMessage} />
+          <AdminSocialTestimonialsFaqTab onNotify={notify} />
         )}
         {activeTab === 'padaria' && (
-          <AdminBusinessAndBackupTab onNotify={setToastMessage} />
+          <AdminBusinessAndBackupTab onNotify={notify} />
         )}
       </main>
     </div>

@@ -1,25 +1,19 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { CartItem, CustomerOrderForm } from '../types';
-
-interface AddItemInput {
-  id: string;
-  name: string;
-  price: number;
-  unitLabel?: string;
-  image: string;
-  isKit?: boolean;
-}
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { CartEntry, CustomerOrderForm } from '../types';
+import { getNextOpenDate, toLocalISODate } from '../utils/schedule';
+import { createSafeStorage } from './safeStorage';
+import { useSiteStore } from './useSiteStore';
 
 interface CartStoreState {
-  items: CartItem[];
+  items: CartEntry[];
   isDrawerOpen: boolean;
-  lastAddedToast: string | null;
+  lastAddedToast: { name: string; key: number } | null;
   customer: CustomerOrderForm;
 
   openDrawer: () => void;
   closeDrawer: () => void;
-  addItem: (product: AddItemInput, openAfterAdd?: boolean) => void;
+  addItem: (product: { id: string; name: string }, openAfterAdd?: boolean) => void;
   incrementItem: (id: string) => void;
   decrementItem: (id: string) => void;
   removeItem: (id: string) => void;
@@ -28,15 +22,34 @@ interface CartStoreState {
   clearToast: () => void;
 }
 
-const getDefaultNextOpenDate = (): string => {
-  const next = new Date();
-  next.setDate(next.getDate() + 1);
-  // Se amanhã cair num domingo (fechado), sugere segunda-feira por padrão
-  if (next.getDay() === 0) {
-    next.setDate(next.getDate() + 1);
-  }
-  return next.toISOString().split('T')[0];
-};
+const getDefaultDate = () => getNextOpenDate(useSiteStore.getState().business.hoursList);
+
+function restoreItems(raw: unknown): CartEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item) =>
+        typeof item?.id === 'string' && Number.isInteger(item.quantity) && item.quantity > 0
+    )
+    .map((item) => ({ id: item.id, name: String(item.name ?? 'Item'), quantity: item.quantity }));
+}
+
+function restoreCustomer(raw: unknown, defaults: CustomerOrderForm): CustomerOrderForm {
+  const saved = (raw ?? {}) as Record<string, unknown>;
+  const text = (key: keyof CustomerOrderForm) =>
+    typeof saved[key] === 'string' ? (saved[key] as string) : defaults[key];
+  const desiredDate = text('desiredDate');
+
+  return {
+    customerName: text('customerName'),
+    fulfillment: saved.fulfillment === 'entrega' ? 'entrega' : 'retirada',
+    addressNote: text('addressNote'),
+    // Data salva numa visita anterior pode já ter passado
+    desiredDate: desiredDate < toLocalISODate(new Date()) ? defaults.desiredDate : desiredDate,
+    desiredTime: text('desiredTime'),
+    notes: text('notes'),
+  };
+}
 
 export const useCartStore = create<CartStoreState>()(
   persist(
@@ -48,7 +61,7 @@ export const useCartStore = create<CartStoreState>()(
         customerName: '',
         fulfillment: 'retirada',
         addressNote: '',
-        desiredDate: getDefaultNextOpenDate(),
+        desiredDate: getDefaultDate(),
         desiredTime: '09:00',
         notes: '',
       },
@@ -56,19 +69,15 @@ export const useCartStore = create<CartStoreState>()(
       openDrawer: () => set({ isDrawerOpen: true }),
       closeDrawer: () => set({ isDrawerOpen: false }),
 
-      addItem: (product, openAfterAdd = false) =>
+      addItem: ({ id, name }, openAfterAdd = false) =>
         set((state) => {
-          const existing = state.items.find((i) => i.id === product.id);
-          const updatedItems = existing
-            ? state.items.map((i) =>
-                i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-              )
-            : [...state.items, { ...product, quantity: 1 }];
-
+          const exists = state.items.some((i) => i.id === id);
           return {
-            items: updatedItems,
+            items: exists
+              ? state.items.map((i) => (i.id === id ? { ...i, quantity: i.quantity + 1 } : i))
+              : [...state.items, { id, name, quantity: 1 }],
             isDrawerOpen: openAfterAdd ? true : state.isDrawerOpen,
-            lastAddedToast: product.name,
+            lastAddedToast: { name, key: Date.now() },
           };
         }),
 
@@ -104,10 +113,19 @@ export const useCartStore = create<CartStoreState>()(
     }),
     {
       name: 'viva-pane-cart-v1',
+      storage: createJSONStorage(() => createSafeStorage()),
       partialize: (state) => ({
         items: state.items,
         customer: state.customer,
       }),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Record<string, unknown>;
+        return {
+          ...current,
+          items: restoreItems(saved.items),
+          customer: restoreCustomer(saved.customer, current.customer),
+        };
+      },
     }
   )
 );

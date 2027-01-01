@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -10,8 +10,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { useDialog } from '../../hooks/useDialog';
 import { useSiteStore } from '../../store/useSiteStore';
 import { SpecialKitItem } from '../../types';
+import { parsePriceBRL } from '../../utils/price';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 import { ImagePickerField } from './ImagePickerField';
 
@@ -45,6 +47,9 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState<Omit<SpecialKitItem, 'id'>>(EMPTY_KIT);
+  const [priceError, setPriceError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialog(isModalOpen, () => setIsModalOpen(false), dialogRef);
   const [priceInput, setPriceInput] = useState('99,90');
   const [includesText, setIncludesText] = useState('');
 
@@ -53,6 +58,7 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
     setForm(EMPTY_KIT);
     setPriceInput('99,90');
     setIncludesText(EMPTY_KIT.includes.join('\n'));
+    setPriceError(null);
     setIsModalOpen(true);
   };
 
@@ -74,13 +80,18 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
     });
     setPriceInput(kit.price.toFixed(2).replace('.', ','));
     setIncludesText(kit.includes.join('\n'));
+    setPriceError(null);
     setIsModalOpen(true);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericPrice = Number(priceInput.replace(/\./g, '').replace(',', '.'));
-    if (!form.name.trim() || Number.isNaN(numericPrice)) return;
+    const numericPrice = parsePriceBRL(priceInput);
+    if (!form.name.trim()) return;
+    if (numericPrice === null) {
+      setPriceError('Preço inválido. Use o formato 12,90.');
+      return;
+    }
 
     const parsedIncludes = includesText
       .split('\n')
@@ -241,14 +252,22 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-xs p-4 overflow-y-auto flex items-center justify-center">
-          <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-wheat/35 my-8">
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kit-modal-title"
+            tabIndex={-1}
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-wheat/35 my-8 focus:outline-none"
+          >
             <div className="px-6 py-4 bg-coffee text-cream flex items-center justify-between">
-              <h3 className="font-display font-bold text-xl">
+              <h3 id="kit-modal-title" className="font-display font-bold text-xl">
                 {editingId ? 'Editar Kit / Combo' : 'Novo Kit / Combo de Encomenda'}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
+                aria-label="Fechar"
                 className="p-1.5 rounded-xl hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
@@ -264,10 +283,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div className="sm:col-span-8">
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-1" className="block text-xs font-bold text-coffee mb-1">
                     Nome do Kit *
                   </label>
                   <input
+                    id="kit-campo-1"
                     type="text"
                     required
                     value={form.name}
@@ -276,25 +296,35 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
                   />
                 </div>
                 <div className="sm:col-span-4">
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-2" className="block text-xs font-bold text-coffee mb-1">
                     Preço (R$) *
                   </label>
                   <input
+                    id="kit-campo-2"
                     type="text"
                     required
+                    inputMode="decimal"
+                    aria-invalid={priceError !== null}
+                    aria-describedby={priceError ? 'kit-price-error' : undefined}
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-wheat/40 text-sm font-bold text-coffee"
                   />
+                  {priceError && (
+                    <p id="kit-price-error" role="alert" className="text-xs font-semibold text-red-600 mt-1">
+                      {priceError}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-3" className="block text-xs font-bold text-coffee mb-1">
                     Subtítulo Curto (Tagline)
                   </label>
                   <input
+                    id="kit-campo-3"
                     type="text"
                     value={form.tagline}
                     onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
@@ -302,10 +332,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-4" className="block text-xs font-bold text-coffee mb-1">
                     Rendimento (Quantas pessoas serve)
                   </label>
                   <input
+                    id="kit-campo-4"
                     type="text"
                     value={form.serves}
                     onChange={(e) => setForm((f) => ({ ...f, serves: e.target.value }))}
@@ -317,10 +348,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-5" className="block text-xs font-bold text-coffee mb-1">
                     Unidade / Tipo
                   </label>
                   <input
+                    id="kit-campo-5"
                     type="text"
                     value={form.unitLabel}
                     onChange={(e) => setForm((f) => ({ ...f, unitLabel: e.target.value }))}
@@ -329,10 +361,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-6" className="block text-xs font-bold text-coffee mb-1">
                     Texto do Selo
                   </label>
                   <input
+                    id="kit-campo-6"
                     type="text"
                     value={form.badge}
                     onChange={(e) => setForm((f) => ({ ...f, badge: e.target.value }))}
@@ -341,10 +374,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-coffee mb-1">
+                  <label htmlFor="kit-campo-7" className="block text-xs font-bold text-coffee mb-1">
                     Cor do Selo
                   </label>
                   <select
+                    id="kit-campo-7"
                     value={form.badgeTone}
                     onChange={(e) =>
                       setForm((f) => ({
@@ -362,10 +396,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-coffee mb-1">
+                <label htmlFor="kit-campo-8" className="block text-xs font-bold text-coffee mb-1">
                   Descrição Completa
                 </label>
                 <textarea
+                  id="kit-campo-8"
                   rows={2}
                   value={form.description}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
@@ -374,10 +409,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-coffee mb-1">
+                <label htmlFor="kit-campo-9" className="block text-xs font-bold text-coffee mb-1">
                   O que está incluso (1 item por linha) *
                 </label>
                 <textarea
+                  id="kit-campo-9"
                   rows={4}
                   value={includesText}
                   onChange={(e) => setIncludesText(e.target.value)}
@@ -387,10 +423,11 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-coffee mb-1">
+                <label htmlFor="kit-campo-10" className="block text-xs font-bold text-coffee mb-1">
                   Aviso de Antecedência
                 </label>
                 <input
+                  id="kit-campo-10"
                   type="text"
                   value={form.advanceNotice}
                   onChange={(e) => setForm((f) => ({ ...f, advanceNotice: e.target.value }))}

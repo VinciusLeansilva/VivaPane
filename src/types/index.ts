@@ -82,7 +82,13 @@ export interface CartItem {
   unitLabel?: string;
   image: string;
   quantity: number;
-  isKit?: boolean;
+}
+
+/** O que fica salvo no carrinho; preço e foto vêm sempre do catálogo atual. */
+export interface CartEntry {
+  id: string;
+  name: string;
+  quantity: number;
 }
 
 export type FulfillmentMode = 'retirada' | 'entrega';

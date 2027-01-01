@@ -2,21 +2,19 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
+import { useCart } from '../../hooks/useCart';
 import { useCartStore } from '../../store/useCartStore';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 export const FloatingCartButton: React.FC = () => {
   const { pathname } = useLocation();
-  const items = useCartStore((s) => s.items);
+  const { totalCount, subtotal } = useCart();
   const isDrawerOpen = useCartStore((s) => s.isDrawerOpen);
   const openDrawer = useCartStore((s) => s.openDrawer);
 
   if (pathname.startsWith('/admin')) {
     return null;
   }
-
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   return (
     <AnimatePresence>
@@ -29,7 +27,11 @@ export const FloatingCartButton: React.FC = () => {
           exit={{ scale: 0.85, opacity: 0, y: 20 }}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          aria-label="Abrir carrinho de pedido"
+          aria-label={
+            totalCount > 0
+              ? `Seu Pedido ${formatCurrencyBRL(subtotal)}, quantidade: ${totalCount}`
+              : 'Montar Pedido, Carrinho'
+          }
           className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 bg-coffee hover:bg-coffee-dark text-cream px-4 py-3.5 rounded-full shadow-warm border-2 border-wheat/40 transition-colors"
         >
           <div className="relative">

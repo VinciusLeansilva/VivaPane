@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { BUSINESS_CONFIG } from '../config/business';
 import {
   CATEGORY_HIGHLIGHTS,
@@ -20,6 +20,8 @@ import {
   SpecialKitItem,
   TestimonialItem,
 } from '../types';
+import { parseSiteContent, PartialSiteContent } from '../utils/siteContentValidation';
+import { createSafeStorage, useStorageStatus } from './safeStorage';
 
 export interface SiteContentSnapshot {
   business: BusinessConfig;
@@ -65,7 +67,7 @@ interface SiteStoreState extends SiteContentSnapshot {
   deleteFaq: (id: string) => void;
 
   setAdminPassword: (newPassword: string) => void;
-  importFullBackup: (payload: Partial<SiteContentSnapshot>) => void;
+  importFullBackup: (payload: PartialSiteContent) => void;
   resetAllToDefaults: () => void;
 }
 
@@ -258,22 +260,9 @@ export const useSiteStore = create<SiteStoreState>()(
 
       importFullBackup: (payload) =>
         set((state) => ({
-          business: payload.business ? { ...state.business, ...payload.business } : state.business,
-          heroImages: payload.heroImages
-            ? { ...state.heroImages, ...payload.heroImages }
-            : state.heroImages,
-          categories: Array.isArray(payload.categories) ? payload.categories : state.categories,
-          products: Array.isArray(payload.products) ? payload.products : state.products,
-          specialKits: Array.isArray(payload.specialKits)
-            ? payload.specialKits
-            : state.specialKits,
-          instagramPosts: Array.isArray(payload.instagramPosts)
-            ? payload.instagramPosts
-            : state.instagramPosts,
-          testimonials: Array.isArray(payload.testimonials)
-            ? payload.testimonials
-            : state.testimonials,
-          faqs: Array.isArray(payload.faqs) ? payload.faqs : state.faqs,
+          ...payload,
+          business: { ...state.business, ...payload.business },
+          heroImages: { ...state.heroImages, ...payload.heroImages },
         })),
 
       resetAllToDefaults: () => set(() => ({ ...getInitialSnapshot() })),
@@ -281,6 +270,22 @@ export const useSiteStore = create<SiteStoreState>()(
     {
       name: 'viva-pane-site-admin-v1',
       version: 1,
+      storage: createJSONStorage(() =>
+        createSafeStorage((saveFailed) => useStorageStatus.setState({ saveFailed }))
+      ),
+      merge: (persisted, current) => {
+        if (!persisted) return current;
+        const { data } = parseSiteContent(persisted);
+        const { adminPassword } = persisted as { adminPassword?: unknown };
+        return {
+          ...current,
+          ...data,
+          business: { ...current.business, ...data.business },
+          heroImages: { ...current.heroImages, ...data.heroImages },
+          adminPassword:
+            typeof adminPassword === 'string' ? adminPassword : current.adminPassword,
+        };
+      },
     }
   )
 );

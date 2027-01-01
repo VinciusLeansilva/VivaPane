@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -19,11 +19,20 @@ import {
 import { Link, useLocation } from 'react-router-dom';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
-import { buildWhatsAppOrderUrl, formatCurrencyBRL, isSundayDate } from '../../utils/whatsapp';
+import { useCart } from '../../hooks/useCart';
+import { useDialog } from '../../hooks/useDialog';
+import { CustomerOrderForm } from '../../types';
+import { getClosedDayMessage, toLocalISODate, validateSchedule } from '../../utils/schedule';
+import { buildWhatsAppOrderUrl, formatCurrencyBRL } from '../../utils/whatsapp';
+
+interface OrderError {
+  field: keyof CustomerOrderForm;
+  message: string;
+}
 
 export const OrderDrawer: React.FC = () => {
   const { pathname } = useLocation();
-  const items = useCartStore((s) => s.items);
+  const { lines: items, unavailable, totalCount, subtotal } = useCart();
   const isDrawerOpen = useCartStore((s) => s.isDrawerOpen);
   const closeDrawer = useCartStore((s) => s.closeDrawer);
   const incrementItem = useCartStore((s) => s.incrementItem);
@@ -34,53 +43,45 @@ export const OrderDrawer: React.FC = () => {
   const updateCustomer = useCartStore((s) => s.updateCustomer);
   const business = useSiteStore((s) => s.business);
 
-  const sundayHours = business.hoursList.find((h) =>
-    h.days.toLowerCase().includes('domingo')
-  );
-  const isClosedOnSunday = sundayHours
-    ? sundayHours.hours.toLowerCase().includes('fechado')
-    : true;
+  const [validationError, setValidationError] = useState<OrderError | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
 
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const handleClose = useCallback(() => {
+    setValidationError(null);
+    closeDrawer();
+  }, [closeDrawer]);
+  useDialog(isDrawerOpen, handleClose, panelRef);
 
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const closedDayMessage = getClosedDayMessage(business.hoursList, customer.desiredDate);
+
+  const findOrderError = (): OrderError | null => {
+    if (customer.fulfillment === 'entrega' && !customer.addressNote.trim()) {
+      return {
+        field: 'addressNote',
+        message: 'Informe sua rua e bairro em Araquari/Itinga para consultarmos a entrega.',
+      };
+    }
+    if (customer.customerName.trim().length < 2) {
+      return {
+        field: 'customerName',
+        message: 'Por favor, informe seu nome para identificarmos seu pedido.',
+      };
+    }
+    return validateSchedule(business.hoursList, customer.desiredDate, customer.desiredTime);
+  };
+
+  /** Liga o campo à mensagem de erro para leitores de tela. */
+  const errorProps = (field: OrderError['field']) =>
+    validationError?.field === field
+      ? { 'aria-invalid': true, 'aria-describedby': 'order-error' }
+      : {};
 
   const handleFinalizeOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    setValidationError(null);
-
-    if (items.length === 0) {
-      setValidationError('Adicione pelo menos um item ou kit ao pedido antes de finalizar.');
-      return;
-    }
-
-    if (!customer.customerName.trim() || customer.customerName.trim().length < 2) {
-      setValidationError('Por favor, informe seu nome para identificarmos seu pedido.');
-      return;
-    }
-
-    if (!customer.desiredDate) {
-      setValidationError('Escolha a data desejada para retirada ou entrega.');
-      return;
-    }
-
-    if (isClosedOnSunday && isSundayDate(customer.desiredDate)) {
-      setValidationError(
-        'Aos domingos estamos fechados. Escolha uma data de segunda a sábado para sua retirada ou entrega.'
-      );
-      return;
-    }
-
-    if (!customer.desiredTime) {
-      setValidationError('Informe o horário aproximado desejado.');
-      return;
-    }
-
-    if (customer.fulfillment === 'entrega' && !customer.addressNote.trim()) {
-      setValidationError(
-        'Informe sua rua e bairro em Araquari/Itinga para consultarmos a entrega.'
-      );
+    const error = findOrderError();
+    setValidationError(error);
+    if (error) {
+      document.getElementById(`order-${error.field}`)?.focus();
       return;
     }
 
@@ -98,7 +99,7 @@ export const OrderDrawer: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={closeDrawer}
+            onClick={handleClose}
             className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs"
           />
 
@@ -109,8 +110,12 @@ export const OrderDrawer: React.FC = () => {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            aria-label="Montador de Pedido Viva Pane"
-            className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md sm:max-w-lg bg-cream flex flex-col shadow-2xl border-l border-wheat/25"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-drawer-title"
+            tabIndex={-1}
+            className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md sm:max-w-lg bg-cream flex flex-col shadow-2xl border-l border-wheat/25 focus:outline-none"
           >
             {/* Header do Drawer */}
             <div className="px-5 py-4 bg-coffee text-cream flex items-center justify-between border-b border-wheat/20">
@@ -119,7 +124,7 @@ export const OrderDrawer: React.FC = () => {
                   <ShoppingBag className="w-5 h-5 text-wheat" />
                 </div>
                 <div>
-                  <h2 className="font-display font-bold text-lg leading-tight">
+                  <h2 id="order-drawer-title" className="font-display font-bold text-lg leading-tight">
                     Seu Pedido Viva Pane
                   </h2>
                   <p className="text-xs text-wheat-light">
@@ -132,7 +137,7 @@ export const OrderDrawer: React.FC = () => {
 
               <button
                 type="button"
-                onClick={closeDrawer}
+                onClick={handleClose}
                 aria-label="Fechar carrinho"
                 className="p-2 rounded-xl text-cream/80 hover:text-white hover:bg-white/10 transition-colors"
               >
@@ -142,6 +147,25 @@ export const OrderDrawer: React.FC = () => {
 
             {/* Corpo rolável */}
             <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+              {unavailable.length > 0 && (
+                <div
+                  role="status"
+                  className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"
+                >
+                  <p>
+                    Fora do cardápio no momento e não incluído no pedido:{' '}
+                    {unavailable.map((item) => item.name).join(', ')}.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => unavailable.forEach((item) => removeItem(item.id))}
+                    className="mt-1.5 font-bold underline"
+                  >
+                    Entendi, remover da cesta
+                  </button>
+                </div>
+              )}
+
               {items.length === 0 ? (
                 <div className="text-center py-12 px-4 bg-white rounded-3xl border border-wheat/25 shadow-artisan">
                   <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cream-warm flex items-center justify-center text-terracotta">
@@ -157,7 +181,7 @@ export const OrderDrawer: React.FC = () => {
                   <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
                     <button
                       type="button"
-                      onClick={closeDrawer}
+                      onClick={handleClose}
                       className="px-4 py-2.5 rounded-xl bg-cream-warm text-coffee font-semibold text-sm hover:bg-wheat/30 transition-colors"
                     >
                       Explorar Cardápio
@@ -165,7 +189,7 @@ export const OrderDrawer: React.FC = () => {
                     {pathname !== '/encomendas' && (
                       <Link
                         to="/encomendas"
-                        onClick={closeDrawer}
+                        onClick={handleClose}
                         className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-terracotta text-white font-semibold text-sm hover:bg-terracotta-hover transition-colors"
                       >
                         <Sparkles className="w-4 h-4" />
@@ -212,7 +236,7 @@ export const OrderDrawer: React.FC = () => {
                                 type="button"
                                 onClick={() => removeItem(item.id)}
                                 aria-label={`Remover ${item.name}`}
-                                className="text-ink-muted/60 hover:text-terracotta p-1 shrink-0"
+                                className="text-ink-muted hover:text-terracotta p-1 shrink-0"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -233,18 +257,20 @@ export const OrderDrawer: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => decrementItem(item.id)}
-                                  aria-label="Diminuir quantidade"
+                                  aria-label={`Diminuir quantidade de ${item.name}`}
                                   className="w-6 h-6 rounded-lg bg-white text-coffee flex items-center justify-center hover:bg-wheat/25 transition-colors"
                                 >
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
-                                <span className="text-xs font-bold min-w-[18px] text-center text-coffee">
+                                <span
+                                  aria-live="polite"
+                                  className="text-xs font-bold min-w-[18px] text-center text-coffee">
                                   {item.quantity}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => incrementItem(item.id)}
-                                  aria-label="Aumentar quantidade"
+                                  aria-label={`Aumentar quantidade de ${item.name}`}
                                   className="w-6 h-6 rounded-lg bg-coffee text-cream flex items-center justify-center hover:bg-coffee-light transition-colors"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -258,14 +284,21 @@ export const OrderDrawer: React.FC = () => {
                   </div>
 
                   {/* Formulário de Retirada / Entrega e Dados */}
-                  <form id="order-drawer-form" onSubmit={handleFinalizeOrder} className="space-y-4">
+                  <form id="order-drawer-form" onSubmit={handleFinalizeOrder} noValidate className="space-y-4">
                     <div className="bg-white p-4 rounded-2xl border border-wheat/25 space-y-4">
-                      <h3 className="font-display font-bold text-base text-coffee flex items-center gap-2">
+                      <h3
+                        id="order-fulfillment-title"
+                        className="font-display font-bold text-base text-coffee flex items-center gap-2"
+                      >
                         <MapPin className="w-4 h-4 text-terracotta" />
                         Como prefere receber?
                       </h3>
 
-                      <div className="grid grid-cols-1 gap-2.5">
+                      <div
+                        role="radiogroup"
+                        aria-labelledby="order-fulfillment-title"
+                        className="grid grid-cols-1 gap-2.5"
+                      >
                         <label
                           className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                             customer.fulfillment === 'retirada'
@@ -319,32 +352,40 @@ export const OrderDrawer: React.FC = () => {
 
                       {customer.fulfillment === 'entrega' && (
                         <div>
-                          <label className="block text-xs font-bold text-coffee mb-1">
+                          <label htmlFor="order-addressNote" className="block text-xs font-bold text-coffee mb-1">
                             Rua, número e ponto de referência *
                           </label>
                           <input
                             type="text"
+                            id="order-addressNote"
+                            autoComplete="street-address"
+                            required
+                            {...errorProps('addressNote')}
                             value={customer.addressNote}
                             onChange={(e) => updateCustomer({ addressNote: e.target.value })}
                             placeholder="Ex.: Rua das Palmeiras, 120 - Itinga"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-wheat/40 bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                           />
                         </div>
                       )}
 
                       {/* Nome */}
                       <div>
-                        <label className="block text-xs font-bold text-coffee mb-1">
+                        <label htmlFor="order-customerName" className="block text-xs font-bold text-coffee mb-1">
                           Seu Nome *
                         </label>
                         <div className="relative">
                           <User className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
+                            id="order-customerName"
+                            autoComplete="name"
+                            required
+                            {...errorProps('customerName')}
                             value={customer.customerName}
                             onChange={(e) => updateCustomer({ customerName: e.target.value })}
                             placeholder="Como podemos te chamar?"
-                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-wheat/40 bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                           />
                         </div>
                       </div>
@@ -352,59 +393,74 @@ export const OrderDrawer: React.FC = () => {
                       {/* Data e Horário */}
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-bold text-coffee mb-1">
+                          <label htmlFor="order-desiredDate" className="block text-xs font-bold text-coffee mb-1">
                             Data desejada *
                           </label>
                           <div className="relative">
                             <Calendar className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                               type="date"
+                              id="order-desiredDate"
+                              min={toLocalISODate(new Date())}
+                              required
+                              {...errorProps('desiredDate')}
                               value={customer.desiredDate}
                               onChange={(e) => updateCustomer({ desiredDate: e.target.value })}
-                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat/40 bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-coffee mb-1">
+                          <label htmlFor="order-desiredTime" className="block text-xs font-bold text-coffee mb-1">
                             Horário desejado *
                           </label>
                           <div className="relative">
                             <Clock className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                               type="time"
+                              id="order-desiredTime"
+                              required
+                              {...errorProps('desiredTime')}
                               value={customer.desiredTime}
                               onChange={(e) => updateCustomer({ desiredTime: e.target.value })}
-                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat/40 bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                             />
                           </div>
                         </div>
                       </div>
 
-                      {isClosedOnSunday && isSundayDate(customer.desiredDate) && (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-                          Atenção: aos domingos estamos fechados. Atendemos de segunda a sexta (06h–20h) e sábado (06h–19h).
+                      {closedDayMessage && (
+                        <div
+                          role="status"
+                          className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"
+                        >
+                          {closedDayMessage}
                         </div>
                       )}
                       <div>
-                        <label className="block text-xs font-bold text-coffee mb-1">
+                        <label htmlFor="order-notes" className="block text-xs font-bold text-coffee mb-1">
                           Observações (Sabores de bolo, escrita, preferências)
                         </label>
                         <textarea
                           rows={2}
+                          id="order-notes"
                           value={customer.notes}
                           onChange={(e) => updateCustomer({ notes: e.target.value })}
                           placeholder="Ex.: Bolo sabor Morango com Ninho, salgados 100% fritos..."
-                          className="w-full px-3.5 py-2 rounded-xl border border-wheat/40 bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta resize-none"
+                          className="w-full px-3.5 py-2 rounded-xl border border-wheat-dark bg-cream/60 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta resize-none"
                         />
                       </div>
                     </div>
 
                     {validationError && (
-                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start gap-2">
+                      <div
+                        id="order-error"
+                        role="alert"
+                        className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start gap-2"
+                      >
                         <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                        <span>{validationError}</span>
+                        <span>{validationError.message}</span>
                       </div>
                     )}
                   </form>
@@ -430,7 +486,7 @@ export const OrderDrawer: React.FC = () => {
                 <button
                   type="submit"
                   form="order-drawer-form"
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5B] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-all active:scale-[0.99]"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[#0F7A3B] hover:bg-[#0C6431] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-all active:scale-[0.99]"
                 >
                   <MessageCircle className="w-5 h-5 fill-white/20" />
                   Finalizar Pedido no WhatsApp

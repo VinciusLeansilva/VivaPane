@@ -8,13 +8,13 @@ export const RouteMetadataManager = () => {
 
   useEffect(() => {
     if (hash) {
-      const element = document.querySelector(hash);
+      const element = document.getElementById(hash.slice(1));
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        element.scrollIntoView();
         return;
       }
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   }, [pathname, hash]);
 
   useEffect(() => {

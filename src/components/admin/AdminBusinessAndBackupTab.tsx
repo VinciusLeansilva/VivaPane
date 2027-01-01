@@ -12,6 +12,9 @@ import {
   Wand2,
 } from 'lucide-react';
 import { SiteContentSnapshot, useSiteStore } from '../../store/useSiteStore';
+import { toLocalISODate } from '../../utils/schedule';
+import { parseSiteContent } from '../../utils/siteContentValidation';
+import { normalizeWhatsAppNumber } from '../../utils/whatsapp';
 
 interface AdminBusinessAndBackupTabProps {
   onNotify: (msg: string) => void;
@@ -82,7 +85,7 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const dateTag = new Date().toISOString().split('T')[0];
+    const dateTag = toLocalISODate(new Date());
     a.href = url;
     a.download = `viva-pane-backup-${dateTag}.json`;
     a.click();
@@ -96,9 +99,17 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result as string) as Partial<SiteContentSnapshot>;
-        importFullBackup(parsed);
-        onNotify('Backup importado e aplicado em todo o site com sucesso!');
+        const { data, errors } = parseSiteContent(JSON.parse(reader.result as string));
+        if (errors.length > 0) {
+          window.alert(
+            `Backup não importado, nada foi alterado. Problemas encontrados: ${errors
+              .slice(0, 5)
+              .join('; ')}.`
+          );
+          return;
+        }
+        importFullBackup(data);
+        onNotify('Backup importado neste navegador!');
       } catch {
         window.alert('Arquivo JSON inválido. Selecione um backup exportado pelo painel.');
       } finally {
@@ -121,17 +132,18 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
               Dados da Padaria, WhatsApp & Instagram
             </h2>
             <p className="text-xs sm:text-sm text-ink-muted">
-              Altere telefone de pedidos, nome exibido e redes sociais em tempo real.
+              Altere telefone de pedidos, nome exibido e redes sociais.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-1" className="block text-xs font-bold text-coffee mb-1">
               Nome Oficial
             </label>
             <input
+              id="padaria-campo-1"
               type="text"
               value={business.name}
               onChange={(e) => updateBusiness({ name: e.target.value })}
@@ -140,10 +152,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-2" className="block text-xs font-bold text-coffee mb-1">
               Nome Curto (Logo)
             </label>
             <input
+              id="padaria-campo-2"
               type="text"
               value={business.shortName}
               onChange={(e) => updateBusiness({ shortName: e.target.value })}
@@ -152,10 +165,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-3" className="block text-xs font-bold text-coffee mb-1">
               Slogan
             </label>
             <input
+              id="padaria-campo-3"
               type="text"
               value={business.tagline}
               onChange={(e) => updateBusiness({ tagline: e.target.value })}
@@ -166,25 +180,32 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-4" className="block text-xs font-bold text-coffee mb-1">
               WhatsApp p/ Link (DDI 55 + DDD)
             </label>
             <input
+              id="padaria-campo-4"
               type="text"
               value={business.whatsappNumber}
               onChange={(e) =>
                 updateBusiness({ whatsappNumber: e.target.value.replace(/\D/g, '') })
               }
               placeholder="5547992242606"
+              aria-describedby="whatsapp-warning"
               className="w-full px-3.5 py-2.5 rounded-xl border border-wheat/40 text-sm font-mono"
             />
+            <p id="whatsapp-warning" role="status" className="text-xs font-semibold text-red-600">
+              {normalizeWhatsAppNumber(business.whatsappNumber) === null &&
+                'Número incompleto: os pedidos vão para o número padrão até você corrigir.'}
+            </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-5" className="block text-xs font-bold text-coffee mb-1">
               Telefone Exibido na Tela
             </label>
             <input
+              id="padaria-campo-5"
               type="text"
               value={business.whatsappDisplay}
               onChange={(e) => updateBusiness({ whatsappDisplay: e.target.value })}
@@ -194,10 +215,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-6" className="block text-xs font-bold text-coffee mb-1">
               Usuário do Instagram
             </label>
             <input
+              id="padaria-campo-6"
               type="text"
               value={business.instagramHandle}
               onChange={(e) => updateBusiness({ instagramHandle: e.target.value })}
@@ -206,10 +228,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-7" className="block text-xs font-bold text-coffee mb-1">
               Link do Perfil Instagram
             </label>
             <input
+              id="padaria-campo-7"
               type="text"
               value={business.instagramUrl}
               onChange={(e) => updateBusiness({ instagramUrl: e.target.value })}
@@ -248,10 +271,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-8" className="block text-xs font-bold text-coffee mb-1">
               Endereço Completo (Rua, Número, Bairro, Cidade, CEP)
             </label>
             <input
+              id="padaria-campo-8"
               type="text"
               value={business.streetAddress}
               onChange={(e) => updateBusiness({ streetAddress: e.target.value })}
@@ -260,10 +284,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-9" className="block text-xs font-bold text-coffee mb-1">
               Ponto de Referência
             </label>
             <input
+              id="padaria-campo-9"
               type="text"
               value={business.referencePoint}
               onChange={(e) => updateBusiness({ referencePoint: e.target.value })}
@@ -272,10 +297,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-coffee mb-1">
+            <label htmlFor="padaria-campo-10" className="block text-xs font-bold text-coffee mb-1">
               Selo Curto de Localização (Topo da Home)
             </label>
             <input
+              id="padaria-campo-10"
               type="text"
               value={business.shortLocationBadge}
               onChange={(e) => updateBusiness({ shortLocationBadge: e.target.value })}
@@ -285,8 +311,9 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-coffee mb-1">Bairro</label>
+              <label htmlFor="padaria-campo-11" className="block text-xs font-bold text-coffee mb-1">Bairro</label>
               <input
+                id="padaria-campo-11"
                 type="text"
                 value={business.neighborhood}
                 onChange={(e) => updateBusiness({ neighborhood: e.target.value })}
@@ -294,10 +321,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-coffee mb-1">
+              <label htmlFor="padaria-campo-12" className="block text-xs font-bold text-coffee mb-1">
                 Cidade - UF
               </label>
               <input
+                id="padaria-campo-12"
                 type="text"
                 value={business.cityState}
                 onChange={(e) => updateBusiness({ cityState: e.target.value })}
@@ -336,10 +364,11 @@ export const AdminBusinessAndBackupTab: React.FC<AdminBusinessAndBackupTabProps>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-coffee mb-1">
+          <label htmlFor="padaria-campo-13" className="block text-xs font-bold text-coffee mb-1">
             Resumo Rápido de Horários
           </label>
           <input
+            id="padaria-campo-13"
             type="text"
             value={business.hoursSummary}
             onChange={(e) => updateBusiness({ hoursSummary: e.target.value })}

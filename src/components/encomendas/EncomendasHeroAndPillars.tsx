@@ -43,7 +43,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
 
   const activeKits = specialKits.filter((k) => k.active !== false);
   const minKitPrice =
-    activeKits.length > 0 ? Math.min(...activeKits.map((k) => k.price)) : 84.9;
+    activeKits.length > 0 ? Math.min(...activeKits.map((k) => k.price)) : null;
 
   return (
     <>
@@ -143,9 +143,11 @@ export const EncomendasHeroAndPillars: React.FC = () => {
                     Aniversários • Cafés • Eventos
                   </strong>
                 </div>
-                <span className="px-3 py-1.5 rounded-xl bg-coffee text-wheat text-xs font-extrabold shrink-0">
-                  A partir de {formatCurrencyBRL(minKitPrice)}
-                </span>
+                {minKitPrice !== null && (
+                  <span className="px-3 py-1.5 rounded-xl bg-coffee text-wheat text-xs font-extrabold shrink-0">
+                    A partir de {formatCurrencyBRL(minKitPrice)}
+                  </span>
+                )}
               </div>
             </div>
           </motion.div>

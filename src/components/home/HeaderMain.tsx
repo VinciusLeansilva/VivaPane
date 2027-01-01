@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Instagram, Menu, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { BrandLogo } from '../global/BrandLogo';
+import { useCart } from '../../hooks/useCart';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
 
@@ -16,11 +17,22 @@ const NAV_LINKS = [
 
 export const HeaderMain: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const items = useCartStore((s) => s.items);
+  const { totalCount } = useCart();
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const business = useSiteStore((s) => s.business);
 
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
     <header className="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-wheat/25 transition-all">
@@ -55,7 +67,8 @@ export const HeaderMain: React.FC = () => {
           <button
             type="button"
             onClick={openDrawer}
-            aria-label="Abrir carrinho de pedido"
+            data-cart-trigger
+            aria-label={`Pedido, quantidade: ${totalCount}`}
             className="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-coffee hover:bg-coffee-light text-cream text-sm font-semibold transition-colors"
           >
             <ShoppingBag className="w-4 h-4 text-wheat" />
@@ -69,6 +82,9 @@ export const HeaderMain: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
+            ref={menuButtonRef}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
             className="lg:hidden p-2.5 rounded-xl bg-cream-warm text-coffee border border-wheat/30"
           >
@@ -81,6 +97,7 @@ export const HeaderMain: React.FC = () => {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}

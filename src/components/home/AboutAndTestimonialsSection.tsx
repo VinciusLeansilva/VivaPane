@@ -1,10 +1,11 @@
 import React from 'react';
 import { Award, Flame, HeartHandshake, Wheat } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
+import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
+import { CAROUSEL_A11Y, prefersReducedMotion } from '../../utils/carousel';
 import { useSiteStore } from '../../store/useSiteStore';
 
 const PILLARS = [
@@ -114,11 +115,12 @@ export const AboutAndTestimonialsSection: React.FC = () => {
           </div>
 
           <Swiper
-            modules={[Pagination, Autoplay]}
+            modules={[A11y, Pagination, Autoplay]}
             spaceBetween={24}
             slidesPerView={1}
             pagination={{ clickable: true }}
-            autoplay={{ delay: 5000, disableOnInteraction: false }}
+            autoplay={prefersReducedMotion() ? false : { delay: 5000, pauseOnMouseEnter: true }}
+            a11y={CAROUSEL_A11Y}
             breakpoints={{
               768: { slidesPerView: 2 },
               1024: { slidesPerView: 3 },
@@ -129,7 +131,11 @@ export const AboutAndTestimonialsSection: React.FC = () => {
               <SwiperSlide key={dep.id} className="h-auto">
                 <div className="h-full bg-white p-6 rounded-3xl border border-wheat/25 shadow-artisan flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-1 text-wheat mb-3">
+                    <div
+                      role="img"
+                      aria-label={`Avaliação: ${dep.rating} de 5 estrelas`}
+                      className="flex items-center gap-1 text-wheat-dark mb-3"
+                    >
                       {Array.from({ length: dep.rating }).map((_, idx) => (
                         <span key={idx} className="text-lg leading-none">
                           ★

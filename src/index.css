@@ -13,6 +13,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Altura do cabeçalho fixo, para as âncoras não ficarem escondidas */
+    scroll-padding-top: 5rem;
     background-color: #FAF6F0;
     color: #1F1A17;
   }
@@ -25,7 +27,8 @@
 /* Customização sutil do Swiper para combinar com a identidade Viva Pane */
 .swiper-pagination-bullet {
   background: #3E2723 !important;
-  opacity: 0.25 !important;
+  opacity: 0.6 !important;
+  margin: 0 8px !important;
   transition: all 0.25s ease;
 }
 
@@ -34,6 +37,19 @@
   opacity: 1 !important;
   width: 24px !important;
   border-radius: 9999px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Scrollbar elegante */

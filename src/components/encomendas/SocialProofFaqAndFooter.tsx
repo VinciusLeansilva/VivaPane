@@ -11,12 +11,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
+import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
+import { useCart } from '../../hooks/useCart';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
+import { CAROUSEL_A11Y, prefersReducedMotion } from '../../utils/carousel';
 import { buildDirectWhatsAppUrl } from '../../utils/whatsapp';
 import { BrandLogo } from '../global/BrandLogo';
 
@@ -26,12 +28,11 @@ export const SocialProofFaqAndFooter: React.FC = () => {
   const business = useSiteStore((s) => s.business);
   const [openFaqId, setOpenFaqId] = useState<string | null>(faqs[0]?.id ?? null);
   const openDrawer = useCartStore((s) => s.openDrawer);
-  const items = useCartStore((s) => s.items);
+  const { totalCount } = useCart();
 
   const encomendaTestimonials = testimonials.filter((t) => t.focus === 'encomendas');
   const displayTestimonials =
     encomendaTestimonials.length > 0 ? encomendaTestimonials : testimonials;
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <>
@@ -45,14 +46,14 @@ export const SocialProofFaqAndFooter: React.FC = () => {
                 <AlertTriangle className="w-6 h-6 text-wheat-light" />
               </div>
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-wheat-light">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-white">
                   Aviso Importante • Agenda de Sexta e Sábado
                 </span>
                 <h3 className="font-display font-bold text-2xl sm:text-3xl mt-1">
                   Vai comemorar neste fim de semana? Garanta seu horário com antecedência!
                 </h3>
                 <p className="text-sm text-white/90 mt-1.5 max-w-2xl">
-                  Como produzimos cada bolo e cento de salgados de forma artesanal e fresquinha, nossas vagas de sexta e sábado costumam esgotar rápido no Itinga (domingo fechado).
+                  Como produzimos cada bolo e cento de salgados de forma artesanal e fresquinha, nossas vagas de sexta e sábado costumam esgotar rápido no Itinga.
                 </p>
               </div>
             </div>
@@ -77,11 +78,12 @@ export const SocialProofFaqAndFooter: React.FC = () => {
             </div>
 
             <Swiper
-              modules={[Pagination, Autoplay]}
+              modules={[A11y, Pagination, Autoplay]}
               spaceBetween={24}
               slidesPerView={1}
               pagination={{ clickable: true }}
-              autoplay={{ delay: 5500, disableOnInteraction: false }}
+              autoplay={prefersReducedMotion() ? false : { delay: 5500, pauseOnMouseEnter: true }}
+              a11y={CAROUSEL_A11Y}
               breakpoints={{
                 768: { slidesPerView: 3 },
               }}
@@ -91,7 +93,11 @@ export const SocialProofFaqAndFooter: React.FC = () => {
                 <SwiperSlide key={dep.id} className="h-auto">
                   <div className="h-full bg-white p-6 rounded-3xl border border-wheat/30 shadow-artisan flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-1 text-wheat mb-3">
+                      <div
+                        role="img"
+                        aria-label={`Avaliação: ${dep.rating} de 5 estrelas`}
+                        className="flex items-center gap-1 text-wheat-dark mb-3"
+                      >
                         {Array.from({ length: dep.rating }).map((_, i) => (
                           <span key={i} className="text-lg leading-none">
                             ★
@@ -140,22 +146,27 @@ export const SocialProofFaqAndFooter: React.FC = () => {
                   key={faq.id}
                   className="bg-white rounded-2xl border border-wheat/30 shadow-xs overflow-hidden"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-coffee hover:text-terracotta transition-colors"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-terracotta shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-${faq.id}`}
+                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-coffee hover:text-terracotta transition-colors"
+                    >
+                      <span>{faq.question}</span>
+                      <ChevronDown
+                        className={`w-5 h-5 text-terracotta shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </h3>
 
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-${faq.id}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
@@ -196,7 +207,7 @@ export const SocialProofFaqAndFooter: React.FC = () => {
               <button
                 type="button"
                 onClick={openDrawer}
-                className="px-8 py-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5B] text-white font-extrabold text-base shadow-xl inline-flex items-center justify-center gap-2.5 transition-transform hover:-translate-y-0.5"
+                className="px-8 py-4 rounded-2xl bg-[#0F7A3B] hover:bg-[#0C6431] text-white font-extrabold text-base shadow-xl inline-flex items-center justify-center gap-2.5 transition-transform hover:-translate-y-0.5"
               >
                 <ShoppingBag className="w-5 h-5" />
                 Finalizar Meu Pedido ({totalCount} {totalCount === 1 ? 'item' : 'itens'})

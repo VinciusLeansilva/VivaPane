@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSiteStore } from '../../store/useSiteStore';
 import { BrandLogo } from '../global/BrandLogo';
+import { getSafeMapsEmbedUrl } from '../../utils/maps';
 import { buildDirectWhatsAppUrl } from '../../utils/whatsapp';
 
 export const LocationAndFooterSection: React.FC = () => {
@@ -105,7 +106,7 @@ export const LocationAndFooterSection: React.FC = () => {
                       href={directWhatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1EBE5B] hover:underline mt-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F7A3B] hover:underline mt-1"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       Chamar equipe no WhatsApp agora
@@ -142,7 +143,7 @@ export const LocationAndFooterSection: React.FC = () => {
             <div className="lg:col-span-7 rounded-3xl overflow-hidden border-4 border-white shadow-warm min-h-[360px] bg-cream">
               <iframe
                 title="Localização Viva Pane Panificadora - Bairro Itinga, Araquari - SC"
-                src={business.googleMapsEmbedUrl}
+                src={getSafeMapsEmbedUrl(business.googleMapsEmbedUrl)}
                 width="100%"
                 height="100%"
                 style={{ border: 0, minHeight: '380px' }}
@@ -244,6 +245,7 @@ export const LocationAndFooterSection: React.FC = () => {
               <span>Feito com carinho artesanal para a comunidade do Itinga.</span>
               <Link
                 to="/admin"
+                rel="nofollow"
                 className="inline-flex items-center gap-1 text-cream/50 hover:text-wheat transition-colors"
               >
                 <Lock className="w-3 h-3" />

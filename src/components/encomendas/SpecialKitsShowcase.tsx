@@ -55,6 +55,13 @@ export const SpecialKitsShowcase: React.FC = () => {
             </p>
           </div>
 
+          {visibleKits.length === 0 && (
+            <p className="text-center text-base text-ink-muted">
+              No momento não há kits disponíveis. Chame a equipe no WhatsApp para uma encomenda
+              personalizada.
+            </p>
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {visibleKits.map((kit, idx) => {
               const qtyInCart = items.find((i) => i.id === kit.id)?.quantity ?? 0;
@@ -86,7 +93,7 @@ export const SpecialKitsShowcase: React.FC = () => {
                     </span>
 
                     {qtyInCart > 0 && (
-                      <span className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#25D366] text-white text-xs font-extrabold shadow flex items-center gap-1">
+                      <span className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#0F7A3B] text-white text-xs font-extrabold shadow flex items-center gap-1">
                         <ShoppingBag className="w-3.5 h-3.5" />
                         {qtyInCart} no pedido
                       </span>
@@ -148,17 +155,7 @@ export const SpecialKitsShowcase: React.FC = () => {
                       <button
                         type="button"
                         onClick={() =>
-                          addItem(
-                            {
-                              id: kit.id,
-                              name: kit.name,
-                              price: kit.price,
-                              unitLabel: kit.unitLabel,
-                              image: kit.image,
-                              isKit: true,
-                            },
-                            true
-                          )
+                          addItem({ id: kit.id, name: kit.name }, true)
                         }
                         className="px-6 py-4 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
                       >
