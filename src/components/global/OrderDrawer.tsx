@@ -453,16 +453,6 @@ export const OrderDrawer: React.FC = () => {
                       </div>
                     </div>
 
-                    {validationError && (
-                      <div
-                        id="order-error"
-                        role="alert"
-                        className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start gap-2"
-                      >
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                        <span>{validationError.message}</span>
-                      </div>
-                    )}
                   </form>
                 </>
               )}
@@ -471,6 +461,16 @@ export const OrderDrawer: React.FC = () => {
             {/* Rodapé fixo com Total e CTA WhatsApp */}
             {items.length > 0 && (
               <div className="p-4 sm:p-5 bg-white border-t border-wheat/30 space-y-3">
+                {validationError && (
+                  <div
+                    id="order-error"
+                    role="alert"
+                    className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <span>{validationError.message}</span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs text-ink-muted block">Total estimado dos itens</span>
