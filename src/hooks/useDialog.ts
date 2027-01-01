@@ -57,7 +57,9 @@ export function useDialog(
       // O botão que abriu pode ter saído da tela (ex.: botão flutuante do carrinho)
       const target = previousFocus?.isConnected
         ? previousFocus
-        : document.querySelector<HTMLElement>('[data-cart-trigger]');
+        : [...document.querySelectorAll<HTMLElement>('[data-cart-trigger]')].find(
+            (el) => el.getClientRects().length > 0
+          );
       target?.focus();
     };
   }, [isOpen, ref]);

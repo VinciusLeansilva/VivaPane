@@ -6,8 +6,6 @@ import {
   Clock,
   MapPin,
   MessageCircle,
-  Minus,
-  Plus,
   ShoppingBag,
   Sparkles,
   Store,
@@ -17,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { QuantityStepper } from './QuantityStepper';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
 import { useCart } from '../../hooks/useCart';
@@ -35,8 +34,6 @@ export const OrderDrawer: React.FC = () => {
   const { lines: items, unavailable, totalCount, subtotal } = useCart();
   const isDrawerOpen = useCartStore((s) => s.isDrawerOpen);
   const closeDrawer = useCartStore((s) => s.closeDrawer);
-  const incrementItem = useCartStore((s) => s.incrementItem);
-  const decrementItem = useCartStore((s) => s.decrementItem);
   const removeItem = useCartStore((s) => s.removeItem);
   const clearCart = useCartStore((s) => s.clearCart);
   const customer = useCartStore((s) => s.customer);
@@ -44,7 +41,7 @@ export const OrderDrawer: React.FC = () => {
   const business = useSiteStore((s) => s.business);
 
   const [validationError, setValidationError] = useState<OrderError | null>(null);
-  const panelRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   const handleClose = useCallback(() => {
     setValidationError(null);
@@ -104,7 +101,7 @@ export const OrderDrawer: React.FC = () => {
           />
 
           {/* Painel Lateral */}
-          <motion.aside
+          <motion.div
             key="drawer-panel"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -229,9 +226,9 @@ export const OrderDrawer: React.FC = () => {
                           />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
-                              <h4 className="font-semibold text-sm text-coffee leading-snug line-clamp-2">
+                              <h3 className="font-semibold text-sm text-coffee leading-snug line-clamp-2">
                                 {item.name}
-                              </h4>
+                              </h3>
                               <button
                                 type="button"
                                 onClick={() => removeItem(item.id)}
@@ -253,29 +250,11 @@ export const OrderDrawer: React.FC = () => {
                                 {formatCurrencyBRL(item.price * item.quantity)}
                               </span>
 
-                              <div className="inline-flex items-center gap-2 bg-cream rounded-xl px-2 py-1 border border-wheat/30">
-                                <button
-                                  type="button"
-                                  onClick={() => decrementItem(item.id)}
-                                  aria-label={`Diminuir quantidade de ${item.name}`}
-                                  className="w-6 h-6 rounded-lg bg-white text-coffee flex items-center justify-center hover:bg-wheat/25 transition-colors"
-                                >
-                                  <Minus className="w-3.5 h-3.5" />
-                                </button>
-                                <span
-                                  aria-live="polite"
-                                  className="text-xs font-bold min-w-[18px] text-center text-coffee">
-                                  {item.quantity}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => incrementItem(item.id)}
-                                  aria-label={`Aumentar quantidade de ${item.name}`}
-                                  className="w-6 h-6 rounded-lg bg-coffee text-cream flex items-center justify-center hover:bg-coffee-light transition-colors"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
+                              <QuantityStepper
+                                id={item.id}
+                                name={item.name}
+                                quantity={item.quantity}
+                              />
                             </div>
                           </div>
                         </div>
@@ -397,7 +376,7 @@ export const OrderDrawer: React.FC = () => {
                             Data desejada *
                           </label>
                           <div className="relative">
-                            <Calendar className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Calendar className="hidden sm:block w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                               type="date"
                               id="order-desiredDate"
@@ -406,7 +385,7 @@ export const OrderDrawer: React.FC = () => {
                               {...errorProps('desiredDate')}
                               value={customer.desiredDate}
                               onChange={(e) => updateCustomer({ desiredDate: e.target.value })}
-                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                              className="w-full pl-3 sm:pl-9 pr-2 sm:pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                             />
                           </div>
                         </div>
@@ -416,7 +395,7 @@ export const OrderDrawer: React.FC = () => {
                             Horário desejado *
                           </label>
                           <div className="relative">
-                            <Clock className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Clock className="hidden sm:block w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                               type="time"
                               id="order-desiredTime"
@@ -424,7 +403,7 @@ export const OrderDrawer: React.FC = () => {
                               {...errorProps('desiredTime')}
                               value={customer.desiredTime}
                               onChange={(e) => updateCustomer({ desiredTime: e.target.value })}
-                              className="w-full pl-9 pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
+                              className="w-full pl-3 sm:pl-9 pr-2 sm:pr-2.5 py-2.5 rounded-xl border border-wheat-dark bg-cream/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-terracotta"
                             />
                           </div>
                         </div>
@@ -493,7 +472,7 @@ export const OrderDrawer: React.FC = () => {
                 </button>
               </div>
             )}
-          </motion.aside>
+          </motion.div>
         </>
       )}
     </AnimatePresence>

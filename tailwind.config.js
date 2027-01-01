@@ -33,8 +33,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Fraunces"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         artisan: '0 12px 32px -8px rgba(62, 39, 35, 0.10)',

@@ -3,7 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { OrderDrawer } from './components/global/OrderDrawer';
-import { FloatingCartButton } from './components/global/FloatingCartButton';
+import { MobileTabBar } from './components/global/MobileTabBar';
 import { AddedItemToast } from './components/global/AddedItemToast';
 import { ErrorBoundary } from './components/global/ErrorBoundary';
 import { PublishedContentLoader } from './components/global/PublishedContentLoader';
@@ -32,7 +32,7 @@ export const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-          <FloatingCartButton />
+          <MobileTabBar />
           <OrderDrawer />
         </BrowserRouter>
       </MotionConfig>

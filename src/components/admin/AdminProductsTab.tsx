@@ -210,17 +210,17 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
           return (
             <div
               key={product.id}
-              className={`bg-white rounded-3xl overflow-hidden border transition-all shadow-artisan flex flex-col ${
-                isActive ? 'border-wheat/30' : 'border-wheat/20 opacity-65'
+              className={`bg-white rounded-3xl overflow-hidden border transition-all shadow-artisan flex sm:flex-col ${
+                isActive ? 'border-wheat/30' : 'border-wheat-dark border-dashed'
               }`}
             >
-              <div className="relative h-44 bg-cream-warm">
+              <div className="relative shrink-0 w-28 sm:w-full sm:h-44 bg-cream-warm">
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className={`absolute inset-0 w-full h-full object-cover ${isActive ? '' : 'grayscale opacity-50'}`}
                 />
-                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                <div className="absolute top-3 left-3 right-24 hidden sm:flex flex-wrap gap-1.5">
                   <span className="px-2.5 py-1 rounded-full bg-coffee/90 text-wheat-light text-[11px] font-bold">
                     {getCategoryLabel(product.category)}
                   </span>
@@ -232,12 +232,12 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                 </div>
 
                 {!isActive && (
-                  <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold">
-                    Oculto no Cardápio
+                  <span className="absolute top-2 left-2 sm:top-auto sm:bottom-3 sm:left-3 px-2 sm:px-3 py-1 rounded-full bg-red-700 text-white text-[11px] font-extrabold">
+                    Oculto
                   </span>
                 )}
 
-                <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-xs rounded-xl p-1 shadow">
+                <div className="absolute bottom-2 left-2 sm:bottom-auto sm:left-auto sm:top-3 sm:right-3 flex items-center gap-1 bg-white/90 backdrop-blur-xs rounded-xl p-1 shadow">
                   <button
                     type="button"
                     title="Mover para cima"
@@ -259,10 +259,10 @@ export const AdminProductsTab: React.FC<AdminProductsTabProps> = ({ onNotify }) 
                 </div>
               </div>
 
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div className="p-3.5 sm:p-5 flex-1 min-w-0 flex flex-col justify-between space-y-3 sm:space-y-4">
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-display font-bold text-lg text-coffee leading-snug">
+                    <h3 className="font-bold text-[15px] sm:font-display sm:text-lg text-coffee leading-snug">
                       {product.name}
                     </h3>
                     {product.popular && (

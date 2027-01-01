@@ -146,7 +146,7 @@ export const AdminKitsTab: React.FC<AdminKitsTabProps> = ({ onNotify }) => {
             <div
               key={kit.id}
               className={`bg-white rounded-3xl overflow-hidden border shadow-artisan flex flex-col ${
-                isActive ? 'border-wheat/30' : 'border-wheat/20 opacity-65'
+                isActive ? 'border-wheat/30' : 'border-wheat-dark border-dashed'
               }`}
             >
               <div className="relative h-52 bg-cream-warm">

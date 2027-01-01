@@ -136,3 +136,34 @@ export function getNextOpenDate(hoursList: BusinessHoursItem[], now: Date = new 
   }
   return toLocalISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 }
+
+const WEEKDAY_SHORT = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+const formatMinutes = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+/** Situação da loja agora, ou null quando os horários não dão para interpretar. */
+export function getOpenStatus(
+  hoursList: BusinessHoursItem[],
+  now: Date = new Date()
+): { isOpen: boolean; detail: string } | null {
+  const minutes = now.getHours() * 60 + now.getMinutes();
+
+  for (let offset = 0; offset <= 7; offset += 1) {
+    const weekday = (now.getDay() + offset) % 7;
+    const schedule = getWeekdaySchedule(hoursList, weekday);
+    if (!schedule) return null;
+    if (schedule === 'closed') continue;
+
+    if (offset === 0) {
+      const current = schedule.ranges.find(([open, close]) => minutes >= open && minutes < close);
+      if (current) return { isOpen: true, detail: `até ${formatMinutes(current[1])}` };
+    }
+    const next = schedule.ranges.find(([open]) => offset > 0 || open > minutes);
+    if (next) {
+      const day = offset === 0 ? '' : offset === 1 ? 'amanhã ' : `${WEEKDAY_SHORT[weekday]} `;
+      return { isOpen: false, detail: `abre ${day}às ${formatMinutes(next[0])}` };
+    }
+  }
+  return null;
+}

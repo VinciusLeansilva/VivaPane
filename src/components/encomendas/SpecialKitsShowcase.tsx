@@ -41,13 +41,13 @@ export const SpecialKitsShowcase: React.FC = () => {
   return (
     <>
       {/* VITRINE DE KITS E COMBOS ESPECIAIS (DESEJO) */}
-      <section id="kits-especiais" className="py-16 sm:py-24 bg-cream">
+      <section id="kits-especiais" className="py-10 sm:py-24 bg-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="sm:text-center max-w-3xl mx-auto mb-6 sm:mb-14">
             <span className="text-xs font-extrabold uppercase tracking-widest text-terracotta">
               Vitrine Oficial de Encomendas
             </span>
-            <h2 className="font-display font-bold text-3xl sm:text-5xl text-coffee mt-2">
+            <h2 className="font-display font-bold text-2xl sm:text-5xl text-coffee mt-1.5 sm:mt-2">
               Kits, Bolos e Salgados prontos para encantar seus convidados
             </h2>
             <p className="text-sm sm:text-base text-ink-muted mt-3">
@@ -62,7 +62,7 @@ export const SpecialKitsShowcase: React.FC = () => {
             </p>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
             {visibleKits.map((kit, idx) => {
               const qtyInCart = items.find((i) => i.id === kit.id)?.quantity ?? 0;
 
@@ -73,9 +73,9 @@ export const SpecialKitsShowcase: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
-                  className="bg-white rounded-[2rem] overflow-hidden border border-wheat/30 shadow-warm flex flex-col"
+                  className="bg-white rounded-3xl sm:rounded-[2rem] overflow-hidden border border-wheat/30 shadow-warm flex flex-col"
                 >
-                  <div className="relative h-64 sm:h-72 overflow-hidden bg-cream-warm">
+                  <div className="relative h-44 sm:h-72 overflow-hidden bg-cream-warm">
                     <img
                       src={kit.image}
                       alt={kit.name}
@@ -107,13 +107,13 @@ export const SpecialKitsShowcase: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
+                  <div className="p-4 sm:p-8 flex-1 flex flex-col justify-between space-y-4 sm:space-y-6">
                     <div className="space-y-4">
                       <div>
                         <span className="text-xs font-bold text-terracotta uppercase tracking-wider">
                           {kit.tagline}
                         </span>
-                        <h3 className="font-display font-bold text-2xl sm:text-3xl text-coffee mt-1">
+                        <h3 className="font-display font-bold text-xl sm:text-3xl text-coffee mt-1">
                           {kit.name}
                         </h3>
                         <p className="text-sm text-ink-muted mt-2 leading-relaxed">
@@ -144,23 +144,24 @@ export const SpecialKitsShowcase: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="pt-5 border-t border-wheat/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="pt-4 sm:pt-5 border-t border-wheat/25 flex items-center justify-between gap-3 sm:gap-4">
                       <div>
                         <span className="block text-xs text-ink-muted">{kit.unitLabel}</span>
-                        <span className="font-display font-bold text-3xl text-coffee">
+                        <span className="font-extrabold text-xl sm:text-3xl text-coffee tabular-nums whitespace-nowrap">
                           {formatCurrencyBRL(kit.price)}
                         </span>
                       </div>
 
                       <button
                         type="button"
+                        aria-label={`Adicionar ${kit.name} ao pedido`}
                         onClick={() =>
                           addItem({ id: kit.id, name: kit.name }, true)
                         }
-                        className="px-6 py-4 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                        className="shrink-0 px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-terracotta hover:bg-terracotta-hover text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
                       >
                         <Plus className="w-5 h-5" />
-                        Adicionar Kit ao Pedido
+                        Adicionar
                       </button>
                     </div>
                   </div>

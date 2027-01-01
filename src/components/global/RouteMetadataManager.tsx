@@ -9,7 +9,7 @@ function setAttribute(selector: string, attribute: string, value: string) {
 }
 
 export const RouteMetadataManager = () => {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const business = useSiteStore((s) => s.business);
 
   useEffect(() => {
@@ -21,13 +21,19 @@ export const RouteMetadataManager = () => {
       }
     }
     window.scrollTo({ top: 0 });
-  }, [pathname, hash]);
+    // key muda a cada toque, mesmo quando o destino é a mesma seção
+  }, [pathname, hash, key]);
 
   useEffect(() => {
     if (pathname.startsWith('/admin')) {
       document.title = `Painel Administrador | ${business.name}`;
       return;
     }
+    setAttribute(
+      'meta[name="theme-color"]',
+      'content',
+      pathname === '/encomendas' ? '#3E2723' : '#FAF6F0'
+    );
     const page = pathname === '/encomendas' ? ENCOMENDAS_METADATA : HOME_METADATA;
     document.title = page.title;
     setAttribute('meta[name="description"]', 'content', page.description);

@@ -47,7 +47,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
   return (
     <>
       {/* HERO DE CONVERSÃO (ATENÇÃO) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-coffee via-coffee-dark to-[#221411] text-cream py-12 sm:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-coffee via-coffee-dark to-[#221411] text-cream py-8 sm:py-20">
         <div className="pointer-events-none absolute -top-20 right-0 w-96 h-96 rounded-full bg-wheat/15 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-0 w-80 h-80 rounded-full bg-terracotta/20 blur-3xl" />
 
@@ -56,9 +56,9 @@ export const EncomendasHeroAndPillars: React.FC = () => {
             initial={{ y: 20 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 space-y-4 sm:space-y-6"
           >
-            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-wheat/30 text-xs">
+            <div className="hidden sm:inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-wheat/30 text-xs">
               <span className="text-cream/85">Encomendas para Famílias e Empresas</span>
             </div>
 
@@ -67,16 +67,16 @@ export const EncomendasHeroAndPillars: React.FC = () => {
               <span className="text-wheat italic">kits e bolos artesanais</span> da Viva Pane
             </h1>
 
-            <p className="text-base sm:text-lg text-cream/85 max-w-2xl leading-relaxed">
-              Esqueça a correria na cozinha ou filas de última hora. Monte sua encomenda em menos de 2 minutos, escolha o horário e receba tudo fresquinho aqui no Itinga — pertinho do Mercado Albino!
+            <p className="text-[15px] sm:text-lg text-cream/85 max-w-2xl leading-relaxed">
+              Monte sua encomenda em poucos minutos, escolha o dia e o horário e retire tudo fresquinho aqui no Itinga, pertinho do Mercado Albino.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 pt-1">
               <a
                 href="#kits-especiais"
-                className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-terracotta hover:bg-terracotta-hover text-white font-extrabold text-base shadow-xl transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3.5 sm:py-4 rounded-full bg-terracotta hover:bg-terracotta-hover text-white font-extrabold text-sm sm:text-base shadow-xl transition-all hover:-translate-y-0.5"
               >
-                Escolher Meu Kit Agora
+                Ver os kits
                 <ArrowDown className="w-4 h-4" />
               </a>
 
@@ -87,14 +87,14 @@ export const EncomendasHeroAndPillars: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-wheat/35 text-cream font-bold text-sm sm:text-base transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/15 border border-wheat/35 text-cream font-bold text-sm sm:text-base transition-colors"
               >
                 <MessageCircle className="w-5 h-5 text-[#25D366]" />
-                Orçamento Personalizado
+                Orçamento
               </a>
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-cream/80">
+            <div className="pt-2 hidden sm:flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-cream/80">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-wheat" />
                 Sem taxa p/ retirar no balcão
@@ -114,7 +114,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
             initial={{ scale: 0.96 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.55, delay: 0.1 }}
-            className="lg:col-span-5"
+            className="hidden sm:block lg:col-span-5"
           >
             <div className="relative rounded-[2rem] overflow-hidden border-4 border-wheat/40 shadow-2xl aspect-[4/4.2]">
               <img
@@ -144,7 +144,7 @@ export const EncomendasHeroAndPillars: React.FC = () => {
       </section>
 
       {/* PILARES DE CONFIANÇA (INTERESSE) */}
-      <section className="py-12 sm:py-16 bg-cream-warm border-b border-wheat/25">
+      <section className="hidden sm:block py-16 bg-cream-warm border-b border-wheat/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {TRUST_PILLARS.map((pillar, idx) => {

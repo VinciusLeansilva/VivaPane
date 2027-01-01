@@ -12,7 +12,7 @@ import {
 import { resolveCart } from '../src/utils/cart';
 import { getSafeMapsEmbedUrl } from '../src/utils/maps';
 import { parsePriceBRL } from '../src/utils/price';
-import { getNextOpenDate, toLocalISODate, validateSchedule } from '../src/utils/schedule';
+import { getNextOpenDate, getOpenStatus, toLocalISODate, validateSchedule } from '../src/utils/schedule';
 import { parseSiteContent } from '../src/utils/siteContentValidation';
 import { buildStructuredData } from '../src/utils/structuredData';
 import { normalizeWhatsAppNumber } from '../src/utils/whatsapp';
@@ -149,5 +149,27 @@ describe('SEO', () => {
     const json = buildStructuredData({ ...BUSINESS_CONFIG, name: '</script><b>' });
     expect(json).not.toContain('<');
     expect(JSON.parse(json).name).toBe('</script><b>');
+  });
+});
+
+describe('getOpenStatus', () => {
+  const at = (day: number, hour: number, minute = 0) =>
+    getOpenStatus(BUSINESS_CONFIG.hoursList, new Date(2027, 0, day, hour, minute));
+
+  // 1º de janeiro de 2027 é sexta-feira
+  it('informa até quando está aberto', () => {
+    expect(at(1, 6)).toEqual({ isOpen: true, detail: 'até 20:00' });
+    expect(at(2, 18, 59)).toEqual({ isOpen: true, detail: 'até 19:00' });
+  });
+
+  it('informa a próxima abertura, pulando o domingo', () => {
+    expect(at(1, 5, 59)).toEqual({ isOpen: false, detail: 'abre às 06:00' });
+    expect(at(1, 20)).toEqual({ isOpen: false, detail: 'abre amanhã às 06:00' });
+    expect(at(2, 19)).toEqual({ isOpen: false, detail: 'abre segunda às 06:00' });
+    expect(at(3, 12)).toEqual({ isOpen: false, detail: 'abre amanhã às 06:00' });
+  });
+
+  it('não afirma nada quando o horário é texto livre', () => {
+    expect(getOpenStatus([{ days: 'Todo dia', hours: 'consulte' }], new Date(2027, 0, 1))).toBeNull();
   });
 });

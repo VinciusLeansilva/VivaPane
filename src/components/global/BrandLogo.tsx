@@ -21,14 +21,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       </div>
       <div className="leading-tight">
         <span
-          className={`block font-display font-bold text-lg sm:text-xl tracking-tight ${
+          className={`block font-display font-bold text-lg sm:text-xl tracking-tight whitespace-nowrap ${
             isLight ? 'text-cream' : 'text-coffee'
           }`}
         >
           {shortName}
         </span>
         <span
-          className={`block text-[11px] font-medium tracking-wide uppercase ${
+          className={`hidden sm:block text-[11px] font-medium tracking-wide uppercase ${
             isLight ? 'text-wheat-light/90' : 'text-terracotta'
           }`}
         >

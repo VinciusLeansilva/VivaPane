@@ -146,7 +146,7 @@ export const SocialProofFaqAndFooter: React.FC = () => {
       {/* CTA FINAL + RODAPÉ ENXUTO */}
       <section className="py-16 bg-coffee text-cream border-t border-wheat/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 text-wheat text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 text-wheat-light text-xs font-bold">
             <Sparkles className="w-4 h-4" />
             Pronto para deixar sua mesa inesquecível?
           </span>
@@ -194,7 +194,7 @@ export const SocialProofFaqAndFooter: React.FC = () => {
         </div>
       </section>
 
-      <footer className="bg-coffee-dark text-cream/75 py-8 pb-24 sm:pb-8 border-t border-white/10">
+      <footer className="bg-coffee-dark text-cream/75 py-8 pb-28 lg:pb-8 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <BrandLogo variant="light" subtitle="Itinga • Araquari - SC" />
 

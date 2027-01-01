@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Plus, Search, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { Search, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MenuCategorySlug } from '../../types';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
 import { normalizeText } from '../../utils/text';
+import { QuantityStepper } from '../global/QuantityStepper';
 import { formatCurrencyBRL } from '../../utils/whatsapp';
 
 const FILTER_TABS: { id: MenuCategorySlug; label: string }[] = [
@@ -21,16 +22,13 @@ export const CategoriesAndMenuSection: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const items = useCartStore((s) => s.items);
-  const addItem = useCartStore((s) => s.addItem);
   const categories = useSiteStore((s) => s.categories);
   const products = useSiteStore((s) => s.products);
 
-  const handleCategoryCardClick = (catId: Exclude<MenuCategorySlug, 'todos'>) => {
-    setSelectedCategory(catId);
-    const menuEl = document.getElementById('cardapio');
-    if (menuEl) {
-      menuEl.scrollIntoView();
-    }
+  const handleSelectCategory = (category: MenuCategorySlug) => {
+    setSelectedCategory(category);
+    // Uma lista menor deixaria a pessoa parada depois do fim do cardápio
+    document.getElementById('cardapio')?.scrollIntoView();
   };
 
   const filteredProducts = useMemo(() => {
@@ -54,21 +52,21 @@ export const CategoriesAndMenuSection: React.FC = () => {
   return (
     <>
       {/* SEÇÃO 3: Categorias da Fornada */}
-      <section className="py-16 bg-cream">
+      <section className="pt-2 pb-8 sm:py-16 bg-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-terracotta">
+          <div className="sm:text-center max-w-2xl mx-auto mb-4 sm:mb-12">
+            <span className="hidden sm:inline text-xs font-extrabold uppercase tracking-widest text-terracotta">
               Nossas Especialidades
             </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-coffee mt-2">
+            <h2 className="font-display font-bold text-xl sm:text-4xl text-coffee sm:mt-2">
               O que sai fresquinho da nossa fornada
             </h2>
-            <p className="text-sm sm:text-base text-ink-muted mt-3">
+            <p className="hidden sm:block text-base text-ink-muted mt-3">
               Toque em uma categoria para filtrar o cardápio e montar seu pedido sem sair de casa.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="no-scrollbar -mx-4 px-4 pb-2 flex gap-3 overflow-x-auto snap-x scroll-px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible">
             {categories.map((cat, idx) => {
               const isSelected = selectedCategory === cat.id;
               return (
@@ -76,18 +74,18 @@ export const CategoriesAndMenuSection: React.FC = () => {
                   key={cat.id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => handleCategoryCardClick(cat.id)}
+                  onClick={() => handleSelectCategory(cat.id)}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.07 }}
-                  className={`group text-left rounded-3xl overflow-hidden bg-white border transition-all shadow-artisan hover:shadow-warm hover:-translate-y-1 ${
+                  className={`group shrink-0 w-36 sm:w-auto snap-start text-left rounded-2xl sm:rounded-3xl overflow-hidden bg-white border transition-all shadow-artisan hover:shadow-warm hover:-translate-y-1 ${
                     isSelected
                       ? 'border-terracotta ring-2 ring-terracotta/40'
                       : 'border-wheat/25'
                   }`}
                 >
-                  <div className="relative h-44 overflow-hidden">
+                  <div className="relative h-24 sm:h-44 overflow-hidden">
                     <img
                       src={cat.image}
                       alt=""
@@ -95,19 +93,19 @@ export const CategoriesAndMenuSection: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-coffee/70 via-coffee/15 to-transparent" />
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-cream/95 text-coffee text-[11px] font-bold shadow-xs">
+                    <span className="hidden sm:inline absolute top-3 left-3 px-3 py-1 rounded-full bg-cream/95 text-coffee text-[11px] font-bold shadow-xs">
                       {cat.badge}
                     </span>
                   </div>
 
-                  <div className="p-5">
-                    <h3 className="font-display font-bold text-lg text-coffee group-hover:text-terracotta transition-colors">
+                  <div className="p-3 sm:p-5">
+                    <h3 className="font-bold text-sm leading-snug sm:font-display sm:text-lg text-coffee group-hover:text-terracotta transition-colors">
                       {cat.title}
                     </h3>
-                    <p className="text-xs text-ink-muted mt-1.5 leading-relaxed line-clamp-2">
+                    <p className="hidden sm:block text-xs text-ink-muted mt-1.5 leading-relaxed">
                       {cat.subtitle}
                     </p>
-                    <span className="inline-block mt-3 text-[11px] font-bold text-terracotta">
+                    <span className="hidden sm:inline-block mt-3 text-[11px] font-bold text-terracotta">
                       {cat.itemCountLabel} →
                     </span>
                   </div>
@@ -119,23 +117,26 @@ export const CategoriesAndMenuSection: React.FC = () => {
       </section>
 
       {/* SEÇÃO 4: Cardápio Interativo com Busca e Filtros */}
-      <section id="cardapio" className="py-16 sm:py-20 bg-cream-warm/60 border-y border-wheat/20">
+      <section id="cardapio" className="pt-8 pb-10 sm:pt-12 sm:pb-20 bg-cream-warm/60 border-y border-wheat/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-terracotta">
-                Cardápio Interativo Viva Pane
+              <span className="hidden sm:inline text-xs font-extrabold uppercase tracking-widest text-terracotta">
+                Feito aqui, todo dia
               </span>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-coffee mt-1.5">
-                Escolha seus favoritos e monte seu pedido
+              <h2 className="font-display font-bold text-2xl sm:text-4xl text-coffee sm:mt-1.5">
+                Cardápio
               </h2>
-              <p className="text-sm sm:text-base text-ink-muted mt-2 max-w-xl">
-                Adicione pães, cucas, sonhos, salgados e cafés ao carrinho e envie tudo organizado para o nosso WhatsApp.
+              <p className="text-sm sm:text-base text-ink-muted mt-1 max-w-xl">
+                Escolha seus favoritos e envie o pedido pronto pelo WhatsApp.
               </p>
             </div>
 
-            {/* Campo de busca em tempo real */}
-            <div className="w-full lg:w-80 relative">
+          </div>
+
+          {/* Busca e filtros acompanham a rolagem */}
+          <div className="sticky top-16 lg:top-20 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 py-3 mb-4 bg-[#F6F0E7]/95 backdrop-blur-md lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-6">
+            <div className="w-full lg:w-80 shrink-0 relative">
               <Search className="w-4 h-4 text-ink-muted absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
@@ -143,13 +144,11 @@ export const CategoriesAndMenuSection: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar pão de queijo, cuca, sonho..."
                 aria-label="Buscar item no cardápio"
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-wheat/40 text-sm text-ink placeholder:text-ink-muted/70 shadow-xs focus:outline-none focus:ring-2 focus:ring-terracotta"
+                className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-wheat/40 text-sm text-ink placeholder:text-ink-muted/70 shadow-xs focus:outline-none focus:ring-2 focus:ring-terracotta"
               />
             </div>
-          </div>
 
-          {/* Abas de Filtro */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 no-scrollbar">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto -mx-4 px-4 pt-3 sm:mx-0 sm:px-0 lg:pt-0">
             {FILTER_TABS.map((tab) => {
               const active = selectedCategory === tab.id;
               return (
@@ -157,7 +156,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                   key={tab.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelectedCategory(tab.id)}
+                  onClick={() => handleSelectCategory(tab.id)}
                   className={`shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
                     active
                       ? 'bg-coffee text-cream shadow-sm'
@@ -168,6 +167,7 @@ export const CategoriesAndMenuSection: React.FC = () => {
                 </button>
               );
             })}
+            </div>
           </div>
 
           <p role="status" className="sr-only">
@@ -200,70 +200,60 @@ export const CategoriesAndMenuSection: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {filteredProducts.map((product) => {
                 const qty = getQuantityInCart(product.id);
                 return (
                   <motion.article
                     key={product.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.25 }}
-                    className="bg-white rounded-3xl overflow-hidden border border-wheat/25 shadow-artisan hover:shadow-warm transition-all flex flex-col"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.2 }}
+                    className={`bg-white rounded-2xl sm:rounded-3xl overflow-hidden border shadow-artisan sm:hover:shadow-warm transition-shadow flex sm:flex-col ${
+                      qty > 0 ? 'border-terracotta/60' : 'border-wheat/25'
+                    }`}
                   >
-                    <div className="relative h-48 overflow-hidden bg-cream-warm">
+                    <div className="relative shrink-0 w-28 sm:w-full sm:h-48 overflow-hidden bg-cream-warm">
                       <img
                         src={product.image}
                         alt={product.name}
                         loading="lazy"
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                        className="absolute inset-0 w-full h-full object-cover"
                       />
                       {product.badge && (
-                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-terracotta text-white text-[11px] font-bold shadow">
+                        <span className="hidden sm:inline absolute top-3 left-3 px-3 py-1 rounded-full bg-terracotta text-white text-[11px] font-bold shadow">
                           {product.badge}
-                        </span>
-                      )}
-                      {qty > 0 && (
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-coffee text-wheat-light text-[11px] font-extrabold shadow flex items-center gap-1">
-                          <Check className="w-3 h-3" />
-                          {qty} na cesta
                         </span>
                       )}
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div className="p-3 sm:p-5 flex-1 min-w-0 flex flex-col justify-between">
                       <div>
-                        <h3 className="font-display font-bold text-lg text-coffee leading-snug">
+                        {product.badge && (
+                          <span className="sm:hidden block text-[11px] font-bold text-terracotta mb-0.5">
+                            {product.badge}
+                          </span>
+                        )}
+                        <h3 className="font-bold text-[15px] leading-snug text-coffee sm:font-display sm:text-lg">
                           {product.name}
                         </h3>
-                        <p className="text-xs text-ink-muted mt-2 leading-relaxed">
+                        <p className="text-xs text-ink-muted mt-1 sm:mt-2 leading-relaxed line-clamp-2 sm:line-clamp-none">
                           {product.description}
                         </p>
                       </div>
 
-                      <div className="pt-4 mt-4 border-t border-wheat/20 space-y-3">
-                        <div className="flex items-baseline justify-between">
-                          <span className="font-display font-bold text-xl text-coffee">
+                      <div className="pt-2 sm:pt-4 flex items-end justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="block font-extrabold text-base sm:text-lg text-coffee tabular-nums">
                             {formatCurrencyBRL(product.price)}
                           </span>
                           {product.unitLabel && (
-                            <span className="text-[11px] font-medium text-ink-muted">
+                            <span className="block text-[11px] text-ink-muted truncate">
                               {product.unitLabel}
                             </span>
                           )}
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            addItem({ id: product.id, name: product.name })
-                          }
-                          className="w-full py-2.5 px-4 rounded-xl bg-coffee hover:bg-terracotta text-cream font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
-                        >
-                          <Plus className="w-4 h-4 text-wheat" />
-                          Adicionar ao Pedido
-                        </button>
+                        <QuantityStepper id={product.id} name={product.name} quantity={qty} />
                       </div>
                     </div>
                   </motion.article>

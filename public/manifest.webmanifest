@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Viva Pane Panificadora",
+  "short_name": "Viva Pane",
+  "description": "Cardápio e encomendas da Viva Pane, no Itinga, Araquari - SC.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#FAF6F0",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "/marca/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/marca/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/marca/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ver cardápio", "url": "/#cardapio" },
+    { "name": "Encomendas e kits", "url": "/encomendas" }
+  ]
+}

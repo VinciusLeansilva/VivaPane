@@ -15,8 +15,9 @@ Aplicação web moderna, responsiva (Mobile-First) e focada em conversão desenv
 - **React Router DOM** (`/` e `/encomendas`)
 - **Zustand** (`persist` middleware em `localStorage`)
 - **Framer Motion** (transições suaves, drawer animado, acordeão FAQ e modais)
+- **Fraunces** e **Plus Jakarta Sans** servidas pelo próprio site
 - **Swiper.js** (carrossel responsivo de depoimentos)
-- **Lucide React** + **Google Fonts** (*Fraunces* & *Plus Jakarta Sans*)
+- **Lucide React** (ícones)
 - **SEO Técnico & Local**: Meta tags completas, Open Graph e Schema.org JSON-LD (`Bakery`) em `index.html`.
 
 ---
@@ -80,5 +81,11 @@ Esqueceu a senha? Escreva uma nova em `senha.txt`.
 - Depois da primeira publicação, o conteúdo do painel vale mais que `business.ts` e `catalog.ts`.
 - `npm run dev` não executa PHP: nele o painel funciona só como rascunho local.
 
-### 5. Domínio próprio
+### 5. Aplicativo instalável
+No celular, o site pode ser instalado como app e abre mesmo sem internet (o envio do pedido precisa de conexão).
+
+- Nome, cores e atalhos: [`public/manifest.webmanifest`](./public/manifest.webmanifest). Ícones e imagem de compartilhamento: `public/marca/`.
+- O service worker ([`build/service-worker.js`](./build/service-worker.js)) recebe uma versão nova a cada build e nunca guarda o painel nem a API.
+
+### 6. Domínio próprio
 Ao conectar um domínio, atualize `SITE_URL` em [`src/config/pages.ts`](./src/config/pages.ts).

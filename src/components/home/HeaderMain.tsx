@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Instagram, Menu, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { BrandLogo } from '../global/BrandLogo';
+import { OpenStatus } from '../global/OpenStatus';
 import { useCart } from '../../hooks/useCart';
 import { useCartStore } from '../../store/useCartStore';
 import { useSiteStore } from '../../store/useSiteStore';
@@ -22,7 +23,6 @@ export const HeaderMain: React.FC = () => {
   const openDrawer = useCartStore((s) => s.openDrawer);
   const business = useSiteStore((s) => s.business);
 
-
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -36,8 +36,8 @@ export const HeaderMain: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-wheat/25 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        <a href="#inicio" aria-label="Viva Pane Panificadora - Ir ao topo">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-3">
+        <a href="#inicio" title="Ir ao topo">
           <BrandLogo />
         </a>
 
@@ -56,9 +56,10 @@ export const HeaderMain: React.FC = () => {
 
         {/* Ações à Direita */}
         <div className="flex items-center gap-2.5 sm:gap-3">
+          <OpenStatus />
           <Link
             to="/encomendas"
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all hover:-translate-y-0.5"
+            className="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all hover:-translate-y-0.5"
           >
             <Sparkles className="w-4 h-4" />
             Encomendas & Kits
@@ -68,8 +69,8 @@ export const HeaderMain: React.FC = () => {
             type="button"
             onClick={openDrawer}
             data-cart-trigger
-            aria-label={`Pedido, quantidade: ${totalCount}`}
-            className="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-coffee hover:bg-coffee-light text-cream text-sm font-semibold transition-colors"
+            aria-label={`Pedido ${totalCount} ${totalCount === 1 ? 'item' : 'itens'}`}
+            className="relative hidden lg:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-coffee hover:bg-coffee-light text-cream text-sm font-semibold transition-colors"
           >
             <ShoppingBag className="w-4 h-4 text-wheat" />
             <span className="hidden md:inline">Pedido</span>
@@ -86,7 +87,7 @@ export const HeaderMain: React.FC = () => {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            className="lg:hidden p-2.5 rounded-xl bg-cream-warm text-coffee border border-wheat/30"
+            className="lg:hidden p-2.5 rounded-full bg-cream-warm text-coffee"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

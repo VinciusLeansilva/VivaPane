@@ -204,7 +204,7 @@ export const AdminPage: React.FC = () => {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-4 right-4 z-50 bg-[#1B7F43] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-bold border border-white/20"
+              className="fixed top-4 inset-x-4 sm:left-auto z-50 bg-[#1B7F43] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-bold border border-white/20"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{toastMessage}</span>
@@ -216,6 +216,7 @@ export const AdminPage: React.FC = () => {
       {/* Topbar do Painel */}
       <header className="sticky top-0 z-40 bg-coffee text-cream border-b border-wheat/25 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          <h1 className="sr-only">Painel do administrador</h1>
           <Link to="/" title="Ir para o site">
             <BrandLogo variant="light" subtitle="Gestão Administrativa" />
           </Link>

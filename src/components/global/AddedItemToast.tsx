@@ -26,7 +26,7 @@ export const AddedItemToast: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.95 }}
             transition={{ duration: 0.22 }}
-            className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm bg-coffee text-cream px-4 py-3 rounded-2xl shadow-warm border border-wheat/30 flex items-center gap-3"
+            className="fixed inset-x-4 bottom-24 mb-[env(safe-area-inset-bottom)] sm:left-auto sm:w-96 lg:bottom-auto lg:top-24 lg:right-6 z-40 bg-coffee text-cream px-4 py-3 rounded-2xl shadow-warm border border-wheat/30 flex items-center gap-3"
           >
             <CheckCircle2 className="w-5 h-5 text-wheat shrink-0" />
             <div className="text-xs sm:text-sm leading-snug flex-1">
